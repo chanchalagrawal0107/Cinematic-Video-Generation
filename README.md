@@ -1,1 +1,471 @@
-# Cinematic-Video-Generation
+# Grids AI Cinematic Engine — Master Plan
+
+> **This README is the only reference for the project.** Every task, decision and deliverable is listed here.
+> If something isn't in this file, it is out of scope until it is added to the **Decisions Log** (§12) or the **Parking Lot** (§13).
+
+**Goal:** turn Arabic or English text into a cinematic MP4 (storyboard → visuals → Arabic voice → synced subtitles → composed video). The system is open-source first and self-hosted, and stock footage is clearly labelled.
+**Deadline:** 5 working days. **Hardware:** RTX 3050 Laptop, 6 GB VRAM, 16 GB RAM, i5-13th gen, Windows 11. **Local only.**
+
+---
+
+## 0. Ground Rules (read before every session)
+
+1. **Check the current phase's checkpoint before starting new work.** Don't start phase N+1 until checkpoint N is green, or a fallback is logged in §12.
+2. **Timebox.** If a task overruns its budget by more than 50%, switch to the listed **Fallback** and log it.
+3. **One GPU model at a time.** 6 GB of VRAM can't hold the LLM and a diffusion model together. Unload between stages: Ollama `keep_alive: 0`, then ComfyUI `POST /free`.
+4. **The GPU never idles overnight.** Queue AI renders before you sleep (Days 1–4).
+5. **Commercially usable licences only for the default pipeline.** Non-commercial models (XTTS-v2, FLUX.1-dev and similar) may appear *only* as benchmarks and must be marked as such.
+6. **AI footage and stock footage are always labelled**, both in the storyboard JSON (`source_type`) and on screen as a small corner tag.
+7. **Measured ≠ projected.** Every number in the reports carries a `[M]` (measured on this laptop) or `[P]` (projected) tag.
+8. **No secrets in git.** API keys go only in `.env`, which is gitignored. `.env.example` is committed.
+9. **Commit at every checkpoint** with the message `checkpoint: C<n> <name>`.
+
+---
+
+## 1. What We Build (scope freeze)
+
+### 1.1 Must have (the PDF's §13.1 minimum prototype plus mandatory conditions)
+- [ ] Arabic text input, with automatic semantic analysis, scene segmentation, a storyboard JSON and cinematic prompts
+- [ ] Stock media retrieval with **semantic reranking**, not keyword-only matching
+- [ ] **At least one locally generated T2V clip**, from self-hosted inference
+- [ ] **At least one Image-to-Video clip**
+- [ ] Character consistency across **3 scenes** (Test Sample 06)
+- [ ] Arabic voiceover, plus English voiceover for Sample 04
+- [ ] Arabic subtitles (RTL, correct shaping), burned in and exported as SRT and VTT
+- [ ] Background music with ducking under narration
+- [ ] Automated FFmpeg composition, with 720p MP4 export in 16:9, 9:16 and 1:1
+- [ ] Scene-level regeneration (one scene, without re-running the whole video)
+- [ ] FastAPI endpoints and a Gradio UI
+- [ ] Research report, model comparison, cost and infrastructure report, and a presentation
+
+### 1.2 Out of scope (documented as research or roadmap only)
+1080p+ AI generation, 14B+ video models (Wan 14B, HunyuanVideo, Mochi, SkyReels-V2-14B), LoRA training, multi-tenant SaaS, auth/billing, a production UI, and a full long-form video for Sample 05 (we produce only a representative segment).
+
+---
+
+## 2. Architecture (matches the provided diagram)
+
+```
+Arabic/English text
+  → [1] Semantic Analysis (local LLM, Ollama)          engine/analyze.py
+  → [2] Storyboard + cinematic prompts (JSON schema)    engine/analyze.py + engine/schema.py
+  → [3] Scene Router (quality · relevance · cost)       engine/router.py
+        ├─ Mode A  Text-to-Video  (Wan2.1-1.3B / LTX-Video, ComfyUI)   engine/generate.py
+        ├─ Mode B  Stock media    (Pexels/Pixabay + SigLIP rerank)     engine/retrieve.py
+        └─ Mode D  Image→Video    (SDXL keyframe → I2V model)          engine/generate.py
+        (Mode C Hybrid = the router mixing A/B/D per scene)
+  → [4] Consistency (character bible + IP-Adapter ref + fixed seeds + last-frame chaining)
+  → [5] QA (SigLIP score of chosen visual vs scene prompt; reject/regenerate)
+  → [6] Voice (TTS per scene) → exact durations          engine/voice.py
+  → [7] Subtitles (SRT/VTT/ASS from per-scene timing)     engine/subtitles.py
+  → [8] Composition (FFmpeg: normalize, Ken Burns, xfade, music ducking, loudnorm, burn subs, labels)  engine/compose.py
+  → [9] Export: MP4 (16:9/9:16/1:1) · SRT · VTT · WAV · storyboard.json   outputs/<job_id>/
+API: api.py (FastAPI) · UI: app.py (Gradio) · Orchestrator/CLI: engine/pipeline.py
+```
+
+**Key design choices**
+- **Each AI model runs as its own local server.** Ollama serves the LLM and ComfyUI serves the diffusion models. Python calls both over HTTP, so swapping a model means changing a config value or a workflow JSON, not code (this satisfies PDF §12.1).
+- **Narration drives timing.** Each scene's TTS audio length sets that scene's duration, and subtitle timings are derived directly from it. faster-whisper is used only as a QA check (it transcribes the narration and computes WER against the source text). This is how the system separates TTS, STT and alignment, as PDF §8.2 asks.
+- **The job state lives in the storyboard JSON** at `outputs/<job_id>/storyboard.json`, so there is no database. Regenerating a scene means editing that scene, re-rendering it and re-composing.
+- **A single GPU worker** runs as an in-process FIFO queue in the API, because there is only one GPU.
+
+---
+
+## 3. Model Stack (fits 6 GB VRAM; verify each in Phase 1)
+
+| Role | Primary (commercial-OK) | Fallback | Benchmark only |
+|---|---|---|---|
+| LLM (analysis/storyboard) | **Qwen3-8B Q4_K_M** via Ollama (Apache-2.0). If a newer Qwen ≤6 GB is on Ollama, record its exact tag | Qwen3-4B / Gemma 3 4B | ALLaM-7B (Arabic-focused), Claude/GPT for quality reference |
+| Text-to-Video | **Wan2.1-T2V-1.3B** (Apache-2.0), 832×480, 33–49 frames, ComfyUI with offload | **LTX-Video 2B distilled** (fast; check LTXV licence revenue cap) | CogVideoX-2B (Apache-2.0) |
+| Image-to-Video | **Wan2.2-TI2V-5B GGUF Q4** (Apache-2.0) via ComfyUI-GGUF | LTX-Video I2V → SVD-XT (Stability Community Licence) | AnimateDiff |
+| Image generation | **SDXL base 1.0** (OpenRAIL++) + **IP-Adapter Plus** for character keyframes | FLUX.1-schnell GGUF Q4 (Apache-2.0) | FLUX.1-dev (non-commercial) |
+| Media rerank | **SigLIP** `google/siglip-base-patch16-224` (Apache-2.0) | OpenCLIP ViT-B-32 | — |
+| TTS (Arabic + English) | **Chatterbox Multilingual** (MIT, Arabic supported) | **Piper** `ar_JO-kareem` / `en_US` (CPU, fast) | XTTS-v2 (non-commercial), ElevenLabs, Amazon Polly |
+| STT / alignment QA | **faster-whisper** `small`/`medium` (MIT) | WhisperX (BSD) | Montreal Forced Aligner (documented only) |
+| Composition | **FFmpeg full build** (gyan.dev, with libass + HarfBuzz) | MoviePy | Remotion (documented only) |
+| Stock media | **Pexels API**, **Pixabay API** | Openverse, Wikimedia Commons | Getty/Shutterstock (paid; documented only) |
+| Music/SFX | Pixabay Music/SFX, Freesound CC0 | YouTube Audio Library (check terms) | — |
+| Arabic font | Noto Naskh Arabic / Amiri (OFL) | Cairo (OFL) | — |
+
+> Licence notes are a starting point. Confirm each on its HF model card or repo during Phase 1, and record the licence and check date in `docs/MODEL_COMPARISON.md`.
+
+---
+
+## 4. Repository Layout (keep it this small)
+
+```
+grids-ai-cinematic-engine/
+├─ README.md                  ← this plan (single source of truth)
+├─ requirements.txt
+├─ .env.example               ← PEXELS_API_KEY=, PIXABAY_API_KEY=
+├─ .gitignore                 ← .env, outputs/, models/, cache/
+├─ config.yaml                ← model names, endpoints, resolution, thresholds, max_ai_clips
+├─ engine/
+│  ├─ schema.py               ← Pydantic: Analysis, Character, Scene, Storyboard
+│  ├─ analyze.py              ← LLM calls + system prompts (Arabic-aware)
+│  ├─ router.py               ← per-scene mode selection
+│  ├─ retrieve.py             ← Pexels/Pixabay search, SigLIP rerank, cache, licence tracking
+│  ├─ generate.py             ← ComfyUI client: T2I, T2V, I2V; unload/free
+│  ├─ voice.py                ← TTS per scene, durations, Whisper QA
+│  ├─ subtitles.py            ← SRT / VTT / ASS writers, Arabic line-wrapping
+│  ├─ compose.py              ← FFmpeg graph: clips, Ken Burns, xfade, audio mix, burn subs
+│  └─ pipeline.py             ← orchestration + CLI: python -m engine.pipeline samples/inputs/01.txt
+├─ api.py                     ← FastAPI
+├─ app.py                     ← Gradio UI
+├─ comfy_workflows/           ← API-format JSON: t2i_sdxl.json, t2i_ipadapter.json, t2v_wan.json, i2v.json
+├─ notebooks/                 ← 01_llm_arabic_eval, 02_video_models_bench, 03_consistency_i2v
+├─ samples/
+│  ├─ inputs/                 ← 01_fisherman_ar.txt … 06_character.txt
+│  └─ storyboards/            ← generated storyboard JSONs (committed)
+├─ assets/                    ← fonts/, music/ (licence file per asset), logo.png
+├─ docs/
+│  ├─ REPORT.md               ← Deliverable 01 (technical research document)
+│  ├─ MODEL_COMPARISON.md     ← Deliverable 02
+│  ├─ COST_INFRA.md           ← Deliverable 06
+│  └─ PRESENTATION.md         ← Deliverable 07 outline / slides source
+└─ outputs/                   ← gitignored; final videos linked from README §11
+```
+
+---
+
+## 5. Storyboard JSON Contract (PDF §3.2, which every module reads and writes)
+
+```json
+{
+  "job_id": "01_fisherman",
+  "language": "ar",
+  "style": "cinematic realism",
+  "aspect_ratio": "16:9",
+  "analysis": {
+    "summary": "...", "time_of_day": "early morning / dawn", "period": "contemporary",
+    "locations": ["coastal village", "seaside"], "objects": ["fishing nets", "wooden boat"],
+    "lighting": "golden sunrise", "mood": "calm, peaceful", "actions": ["leaves house", "walks to boat", "sails"],
+    "content_type": "narrative | educational | historical | commercial",
+    "speculative_notes": "only for historical content: what is inferred, not documented"
+  },
+  "characters": [
+    {"id": "fisherman", "bible": "Arab man ~50, weathered tan skin, short grey beard, white kufi cap, faded blue thobe rolled at sleeves, leather sandals",
+     "seed": 421337, "reference_image": "outputs/01_fisherman/char_fisherman.png"}
+  ],
+  "scenes": [
+    {
+      "id": "S01",
+      "source_text": "مع بزوغ الفجر، خرج الصياد من منزله الصغير المطل على البحر",
+      "description": "Wide shot of a small coastal village at dawn",
+      "prompt": "cinematic wide shot, small whitewashed coastal village at dawn, golden sunrise over calm sea, soft mist, 35mm, shallow haze, photorealistic",
+      "negative_prompt": "text, watermark, modern city, cars, distorted faces",
+      "characters": [], "location": "coastal village", "environment": "seaside",
+      "actions": [], "camera_angle": "wide / eye level", "camera_movement": "slow dolly in",
+      "lighting": "golden hour, backlit", "atmosphere": "calm",
+      "duration_s": 5.0, "narration": "مع بزوغ الفجر…", "subtitle": "مع بزوغ الفجر…",
+      "transition": "fade", "search_queries": ["coastal village sunrise", "fishing village dawn sea"],
+      "required_assets": ["establishing shot"],
+      "source_type": "stock_video | ai_video | ai_image_i2v | ai_image_kenburns | stock_image",
+      "provider": "pexels:123456 | wan2.1-t2v-1.3b",
+      "license": "Pexels License", "qa_score": 0.0, "asset_path": null, "audio_path": null
+    }
+  ]
+}
+```
+
+---
+
+## 6. Phase-by-Phase Plan
+
+> Each phase has: **Tasks → Checkpoint (exit criteria) → Fallback**. Times are budgets, not targets.
+
+### PHASE 0 — Environment Setup  *(Day 1, 0:00–3:00)*
+1. Windows prep: plug in the laptop, select the *Performance* power profile, update the NVIDIA driver, and set the **page file to 32 GB** (needed for CPU offload with 16 GB RAM). Free about **120 GB** of disk for models.
+2. Install Git, **Python 3.11**, **FFmpeg full build** (gyan.dev; check `ffmpeg -filters | findstr "ass xfade zoompan sidechaincompress loudnorm"`), Ollama for Windows, and **ComfyUI portable** (NVIDIA build) plus **ComfyUI-Manager** and **ComfyUI-GGUF**.
+3. `git init`, then create the §4 skeleton, `.gitignore`, `.env.example`, `requirements.txt`:
+   `torch` (CUDA build), `fastapi uvicorn gradio pydantic pyyaml requests python-dotenv transformers pillow faster-whisper chatterbox-tts piper-tts jupyterlab`
+4. Create the venv, `pip install -r requirements.txt`, and verify `torch.cuda.is_available()`.
+5. Get free API keys for **Pexels** and **Pixabay** and put them in `.env`.
+6. Start model downloads in the background (they run during Phase 1):
+   `ollama pull qwen3:8b` · Wan2.1-T2V-1.3B (Comfy repackaged fp16/fp8 + umt5 fp8 text encoder + VAE) · Wan2.2-TI2V-5B GGUF Q4 · LTX-Video 2B distilled · SDXL base + IP-Adapter Plus SDXL + CLIP-ViT-H image encoder · SigLIP base.
+7. Write the six sample inputs to `samples/inputs/` (Samples 01–04 and 06 from the PDF, plus a 250–400 word Arabic text for 05; a water-cycle or "Ibn Battuta" style passage works).
+
+**✅ Checkpoint C0 — Environment**
+- [ ] `nvidia-smi` shows the RTX 3050 and `torch.cuda.is_available() == True`
+- [ ] `ffmpeg` has libass, xfade, zoompan, sidechaincompress and loudnorm
+- [ ] `ollama run qwen3:8b "مرحبا"` replies in Arabic
+- [ ] ComfyUI opens at `http://127.0.0.1:8188`
+- [ ] Repo initialized and first commit `checkpoint: C0 environment` made
+**Fallback:** if the CUDA torch install fails, use the version matching the installed driver (`cu121`/`cu124`). If disk is short, skip LTX and Wan2.2 for now and keep Wan2.1-1.3B and SDXL.
+
+---
+
+### PHASE 1 — Research & Model Smoke Tests  *(Day 1, 3:00–8:00, plus an overnight render)*
+1. **Smoke test every primary and fallback model on this laptop**, one at a time. Use a fixed prompt (*"cinematic wide shot of a fisherman walking on a beach at sunrise"*) and record VRAM peak, wall time, resolution and frames:
+   - SDXL 1024×576 image (target under 90 s)
+   - Wan2.1-1.3B T2V at 832×480 with 33 frames (target under 20 min)
+   - LTX-Video 2B T2V at 768×512 (target under 5 min)
+   - Wan2.2-TI2V-5B GGUF I2V from the SDXL image (target under 25 min) → if it OOMs or is too slow, use LTX I2V, then SVD-XT
+   - Chatterbox: Arabic sentence → WAV; Piper `ar_JO-kareem` → WAV
+2. Export each working ComfyUI graph in **API format** to `comfy_workflows/`.
+3. Start `docs/MODEL_COMPARISON.md`. Fill in the PDF §10.1 table for all ten model families (architecture, weights, code, licence, commercial restrictions, T2V/I2V, max duration, resolution, VRAM, speed, fine-tuning, deployment complexity). Mark which ones were **tested `[M]`** and which come from **documentation `[P]`**. Add the commercial platforms table (§11: Veo, Runway, Kling, Luma, Sora, Pika, Hailuo, Seedance, Pictory), covering availability, API, pricing **with the date checked** and terms. Research only; don't buy anything.
+4. **Decision gate:** fill in §12 with the chosen T2V, I2V, image and TTS models.
+5. **Overnight render #1:** queue Wan/LTX T2V for 4–6 prompts from Sample 01 and Sample 04 (a simple Python loop calling the ComfyUI API).
+
+**✅ Checkpoint C1 — Models chosen**
+- [ ] At least one T2V model produced a clip locally (**covers mandatory self-hosted inference**)
+- [ ] At least one I2V model produced a clip locally
+- [ ] Arabic TTS produced intelligible audio
+- [ ] §12 Decisions Log is filled in and the overnight queue is running
+**Fallback:** if no I2V model fits, use SVD-XT through diffusers with `enable_model_cpu_offload()` and `decode_chunk_size=2`. If Wan T2V is too slow, LTX becomes primary and Wan is used for one hero clip only.
+
+---
+
+### PHASE 2 — Arabic Understanding & Storyboard  *(Day 2, 0:00–4:00)*
+1. `engine/schema.py`: Pydantic models exactly as in §5.
+2. `engine/analyze.py`, as two LLM calls through the Ollama `/api/chat` endpoint with `format=<JSON schema>`, `temperature 0.3` and thinking disabled:
+   - **Call 1, analysis.** Takes the full text and returns `analysis` plus a `characters` bible. The system prompt says: understand MSA and dialects; keep Arabic names and places; extract time, location, environment, objects, lighting, mood, actions, period and content type; for historical text, put inferences in `speculative_notes` and never present them as fact.
+   - **Call 2, storyboard.** Takes the text, the analysis and target settings (duration, aspect ratio, style) and returns `scenes[]`. Rules: one scene per meaningful beat (aim for 5–8 scenes for 30–45 s); `source_text` is quoted verbatim; `narration` is in the source language; `prompt` is an **English** cinematic prompt that **includes the full character bible text** for any character present; the camera, lighting and transition vocabulary come from a fixed list; plus 2–3 English `search_queries`.
+   - Validate with Pydantic. On failure, retry once with the validation error appended.
+   - **Long text (Sample 05):** split into about 120-word chunks on sentence boundaries, run Call 2 per chunk using the shared analysis, then renumber the scenes and estimate total duration (Arabic speech ≈ 2.2–2.6 words/s; measure the real rate in Phase 5).
+   - After the calls, unload the model (`keep_alive: 0`).
+3. Run all six samples and save the results to `samples/storyboards/`.
+4. `notebooks/01_llm_arabic_eval.ipynb`: score each sample against the PDF's expected elements. For example, the fisherman sample must yield dawn, fisherman, coastal village, nets, wooden boat, golden sunrise, calm. Report recall % per sample, compare Qwen3-8B vs one alternative on the same inputs, and record timing.
+
+**✅ Checkpoint C2 — Storyboards**
+- [ ] All six samples produce valid storyboard JSON
+- [ ] The Sample 01 analysis contains **all 9 expected elements** from PDF §3.1
+- [ ] The Sample 02 output has `speculative_notes` filled in
+- [ ] The Sample 03 scenes follow evaporation → condensation → clouds → rain → return to rivers, in order
+- [ ] Commit `checkpoint: C2 storyboard`
+**Fallback:** if Qwen3-8B JSON fails more than 20% of the time, use the Ollama `format` schema with a smaller per-call scope (one scene per call). If the Arabic analysis is poor, try ALLaM-7B or Qwen3-14B Q3 (slow, offloaded) for analysis only.
+
+---
+
+### PHASE 3 — Visual Generation & Character Consistency  *(Day 2, 4:00–8:00, plus overnight render #2)*
+1. `engine/generate.py`: a ComfyUI client (`POST /prompt` → poll `/history/{id}` → download from `/view`), plus `free()` → `POST /free {"unload_models": true}`. Functions: `t2i(prompt, neg, seed, w, h)`, `t2i_ref(prompt, ref_img, seed)` (IP-Adapter), `t2v(prompt, neg, seed, frames)`, `i2v(image, prompt, frames, motion)`. Each one patches the prompt, seed and size into the workflow JSON.
+2. **Character consistency pipeline (Sample 06 and any scene with a recurring character):**
+   1. Generate a **character reference** from the bible with SDXL at a fixed seed (front-facing, neutral background), then pick the best of 4.
+   2. For each scene, generate a **keyframe** with SDXL + IP-Adapter Plus (weight 0.6–0.8) using that reference, with the same bible text and seed family.
+   3. Run **I2V** on each keyframe (low motion) to get a clip.
+   4. If scenes are continuous, use the **last frame** of clip N as the I2V start of clip N+1.
+3. Run the Sample 06 three-scene demo: *standing outside a traditional house → walking through a village → reaching a garden.* Save a side-by-side contact sheet of the reference and the three scene frames.
+4. **Cinematic prompt study (PDF §3.5):** use the same scene with 4 prompt variants (plain / + camera move / + lighting & lens / + negative prompt) and save the outputs in a grid for the report.
+5. **Overnight render #2:** AI clips for every scene the router (Phase 4) will give to AI in Samples 01, 04 and 06. If the router isn't ready yet, render one hero scene per sample.
+
+**✅ Checkpoint C3 — Generation**
+- [ ] `t2i`, `t2v` and `i2v` are callable from Python with no manual ComfyUI clicks
+- [ ] Sample 06: three clips of the same character, contact sheet saved, observed limits written down (face drift, clothing changes, hands)
+- [ ] Prompt-study grid saved
+- [ ] Commit `checkpoint: C3 generation`
+**Fallback:** if IP-Adapter drifts too much, use one keyframe plus I2V with three different camera/motion prompts and last-frame chaining. If I2V is too slow, use the keyframe with a Ken Burns effect (in Phase 6) and keep one real I2V clip for the demo.
+
+---
+
+### PHASE 4 — Media Retrieval & Scene Router  *(Day 3, 0:00–3:00)*
+1. `engine/retrieve.py`:
+   - Search **Pexels** (videos + photos) and **Pixabay** (videos + photos) with each scene's `search_queries`, at most 10 results per provider per query, filtered by orientation for the aspect ratio.
+   - **Semantic rerank:** download thumbnails (for video, use the preview image plus 2 extra frames grabbed with ffmpeg from the preview file), embed with **SigLIP**, and score cosine similarity against the scene's full English `prompt`/`description`, **not the keywords**. Average the frames for video.
+   - Reject candidates below `rerank_threshold` (start at 0.10 for SigLIP and calibrate on 20 hand-labelled pairs in a notebook cell). Penalise asset IDs already used in this job so nothing repeats.
+   - Download the winner to `cache/<provider>/<id>.<ext>` and record `provider`, `id`, `url`, `author`, `license` and `qa_score` in the scene.
+2. `engine/router.py` (rule-based, explainable):
+   - The scene has a recurring character → `ai_image_i2v` (consistency matters)
+   - Otherwise, the best stock score is at least the threshold → `stock_video` (cheapest and fastest)
+   - Otherwise, AI clips used so far are below `max_ai_clips` → `ai_video` (T2V)
+   - Otherwise → `ai_image_kenburns` (SDXL image plus a camera move; cheap)
+   - Write the reason to `scene.route_reason`. Modes A/B/C/D map to config presets: `all_ai`, `stock_only`, `hybrid` (default), `i2v_only`.
+3. QA pass: SigLIP-score every final visual (AI or stock) against the scene prompt and flag scenes below the threshold for regeneration.
+
+**✅ Checkpoint C4 — Retrieval & routing**
+- [ ] For Sample 03 (water cycle), every scene gets a relevant stock asset or a justified AI fallback, checked by eye
+- [ ] At least one irrelevant keyword hit is **shown being rejected** by the reranker (screenshot or log for the report)
+- [ ] Licence and provider recorded for every stock asset
+- [ ] Commit `checkpoint: C4 retrieval`
+**Fallback:** if Pixabay API approval is pending, use Pexels only and document Pixabay.
+
+---
+
+### PHASE 5 — Voice & Subtitles  *(Day 3, 3:00–5:00)*
+1. `engine/voice.py`:
+   - TTS per scene (`scene.narration`) → `audio/S01.wav`. Arabic uses Chatterbox `language_id="ar"`, with Piper as fallback. English uses Chatterbox or Piper `en_US`. Voice and gender come from config, and speed is set with `atempo` in ffmpeg if the model has no speed parameter.
+   - Text normalisation: digits → Arabic words when needed, plus a small **pronunciation map** in `config.yaml` for names and places (e.g. adding tashkeel to ambiguous names). Test with and without diacritics and note the results.
+   - Set `scene.duration_s = max(audio_len + 0.4, min_scene_s)`.
+   - QA: run faster-whisper on the concatenated narration → WER against the source text, logged in the report.
+2. `engine/subtitles.py`:
+   - Split each scene's subtitle into chunks of about 42 characters and at most 2 lines, at word or punctuation boundaries. Spread the scene's audio time across the chunks in proportion to character count.
+   - Write **SRT**, **VTT** and **ASS**. The ASS style uses `Noto Naskh Arabic` with a semi-transparent box, configurable font, size, colour and position. Prefix lines with RLM (`U+200F`) so punctuation sits correctly in RTL.
+   - Second-language subtitles (PDF §7.4): an optional LLM translation of the subtitles → second SRT/VTT, covering the Arabic-narration-with-English-subtitles combination and the reverse.
+
+**✅ Checkpoint C5 — Audio & subs**
+- [ ] Sample 01 Arabic narration is natural enough, with the WER recorded
+- [ ] SRT, VTT and ASS files render correctly (the Arabic is connected and RTL, verified in VLC and in a burned frame)
+- [ ] Commit `checkpoint: C5 voice-subs`
+**Fallback:** if Chatterbox Arabic quality is poor or it uses too much VRAM, switch to Piper Arabic (CPU) and document the quality gap against an ElevenLabs sample.
+
+---
+
+### PHASE 6 — Composition & First End-to-End Video  *(Day 3, 5:00–8:00)*  ← **MILESTONE**
+1. `engine/compose.py` (FFmpeg through `subprocess`, one normalisation pass per scene and then one final pass):
+   - **Per scene:** scale/crop to the target resolution (1280×720, 720×1280 or 720×720), 24 fps, yuv420p. Video shorter than the narration gets stretched with `setpts` (up to 1.5×), then ping-pong looped. Images get **Ken Burns** via `zoompan` (the direction follows `camera_movement`). Add a small corner label: `AI-generated · Wan2.1` / `Stock · Pexels — <author>`.
+   - **Join:** `xfade` between scenes (fade/dissolve/wipe from `scene.transition`, 0.5 s), plus optional opening and closing title cards and a logo watermark.
+   - **Audio:** narration concatenated with scene offsets, music looped and faded in/out, `sidechaincompress` ducking under the narration, optional ambient SFX per scene, and `loudnorm` to −16 LUFS.
+   - **Subtitles:** burn the ASS file via the `ass=` filter with `fontsdir=assets/fonts`, and also mux a soft subtitle track.
+   - **Outputs:** `final_16x9.mp4` (plus 9:16 and 1:1 on request), `subs.srt`, `subs.vtt`, `narration.wav`, `storyboard.json`.
+2. `engine/pipeline.py`: `run(text, settings) → job_id`, running analyze → route → retrieve/generate → QA → voice → subtitles → compose, with each stage's timing written to `outputs/<job>/timings.json` (this feeds the cost report). Plus `regenerate_scene(job_id, scene_id, overrides)`, which re-runs only that scene's visual or voice and then re-composes.
+
+**✅ Checkpoint C6 — END-TO-END MILESTONE (the most important checkpoint)**
+- [ ] `python -m engine.pipeline samples/inputs/01_fisherman_ar.txt` → a 30–45 s MP4 with no manual steps
+- [ ] It has visuals that match the meaning, an Arabic voice, synced Arabic subtitles, ducked music, transitions and labels
+- [ ] Regenerating one scene works without redoing the others
+- [ ] Commit `checkpoint: C6 end-to-end` and tag it `v0.1`
+**Fallback:** if `xfade` chains fail, use the concat demuxer with hard cuts plus `fade` in and out per scene. Ship first, polish later.
+
+---
+
+### PHASE 7 — API & UI  *(Day 4, 0:00–2:30)*
+1. `api.py` (FastAPI), with one background worker thread and a `queue.Queue`:
+   `POST /analyze` · `POST /storyboard` · `POST /jobs` (full run) · `GET /jobs/{id}` (status, stage, progress %) · `POST /jobs/{id}/scenes/{sid}/regenerate` · `POST /generate/image` · `POST /generate/t2v` · `POST /generate/i2v` · `POST /media/search` · `POST /voice` · `POST /subtitles` · `POST /jobs/{id}/compose` · `GET /jobs/{id}/download/{file}`. OpenAPI docs at `/docs` cover integration with Laravel, Next.js and mobile.
+2. `app.py` (Gradio): a text box (RTL), language, style, aspect ratio, mode (hybrid / stock_only / all_ai / fast-demo), duration and voice. It shows a storyboard table, scene thumbnails with source badges, a regenerate button per scene and the final video with download links. Gradio calls `engine.pipeline` directly.
+3. **Fast-demo mode** for the live test with unseen Arabic text: `max_ai_clips=0` or `1` (stock plus SDXL Ken Burns), target under 10 min end-to-end. The pre-rendered AI samples are shown alongside.
+
+**✅ Checkpoint C7 — Interfaces**
+- [ ] A Swagger `/docs` full-job run succeeds; status polling shows the stages
+- [ ] The Gradio UI runs a full Arabic job and regenerates one scene
+- [ ] Commit `checkpoint: C7 api-ui`
+
+---
+
+### PHASE 8 — Produce Samples, Benchmarks, Costs  *(Day 4, 2:30–8:00, plus overnight render #3)*
+1. Produce the final videos (Deliverable 05):
+   | Sample | Mode | Target |
+   |---|---|---|
+   | 01 Arabic nature (fisherman) | hybrid, fisherman via keyframe+I2V | 30–45 s |
+   | 02 Arabic historical souk | hybrid, opening disclaimer card ("historically inspired") | 30–45 s |
+   | 03 Arabic water cycle | mostly stock + 1 AI clip | 30–60 s |
+   | 04 English explorer | hybrid, explorer via I2V, English TTS+subs | ~30 s |
+   | 05 Long Arabic text | full storyboard + duration estimate + full narration + **representative 30–45 s segment** | segment |
+   | 06 Character consistency | 3× keyframe→I2V | 3 clips + contact sheet |
+   Also: a standalone **T2V clip** and a standalone **I2V clip** (mandatory evidence), and a 9:16 and a 1:1 export of Sample 01.
+2. **Benchmarks** (`notebooks/02_video_models_bench.ipynb`): the same 3 prompts on every model that runs locally, recording seconds per output second, VRAM peak, resolution and a 1–5 subjective score (quality, prompt adherence, motion). Model name, version, repo, licence, parameters, input, output path, time and limitations go into `MODEL_COMPARISON.md`, following PDF §17.
+3. **Commercial comparison:** use the same 3 prompts on free tiers only (no paid sign-ups) where they're available. Otherwise, fill the table from public docs and mark it `[P]`.
+4. **Overnight render #3:** re-render any scenes that failed QA.
+
+**✅ Checkpoint C8 — Evidence**
+- [ ] All six sample outputs exist and are linked in §11
+- [ ] The benchmark table is filled in with `[M]` values for every tested model
+- [ ] `timings.json` exists for each sample
+- [ ] Commit `checkpoint: C8 samples`
+
+---
+
+### PHASE 9 — Reports, Presentation, Demo Rehearsal  *(Day 5)*
+1. **`docs/COST_INFRA.md`** (Deliverable 06):
+   - **Measured:** per-stage seconds on the RTX 3050 (from `timings.json`) and electricity cost (laptop watts × hours × local tariff).
+   - **Formula:** `cost/video = Σ_stage(gpu_seconds × $/gpu_second) × (1 + retry_rate) + storage + licensing + overhead`.
+   - **Projections `[P]`:** for 30 s, 1, 3, 5 and 10 min and for 100 and 1,000 videos. Cover 7 approaches (commercial API, self-hosted open-source, self-hosted open-weight, stock-only, I2V-only, hybrid, local+cloud mix), with cloud $/h taken from RunPod, Vast.ai, AWS, GCP and DigitalOcean price pages (**write the date checked**).
+   - **GPU tier table:** 8 / 16 / 24 / 48 / 80 GB, showing which models run and the compromises at each tier (quantisation, offload, resolution, frames). The 6 GB row is measured.
+   - Infrastructure: Docker deployment outline (one `Dockerfile` description, not built), model caching, queue, GPU monitoring (`nvidia-smi dmon`) and storage.
+   - Recommendation: the **hybrid** mode gives the best balance of semantic accuracy, quality, time and cost, backed by the measured numbers.
+2. **`docs/REPORT.md`** (Deliverable 01). Every PDF §17 heading, in this order: executive summary, objectives, technologies, open-source models, commercial platforms, Arabic evaluation (from notebook 01), model comparison (link), media retrieval evaluation, I2V, T2V, consistency, audio and subtitles, composition architecture, hardware, API, benchmarks, cost (link), licensing, **limitations**, security (keys in env, input size limits, path sanitising, licence tracking, no PII in logs), architecture, **roadmap** (30/60/90 days: bigger GPU → Wan 14B 720p, LoRA per character, WhisperX word-level karaoke subs, Remotion templates, multi-tenant SaaS), and recommendations.
+3. **`docs/PRESENTATION.md`**: about 12 slides answering the 10 questions in PDF Deliverable 07, with one slide per question plus architecture, results and costs.
+4. **Demo rehearsal:** with a **new Arabic paragraph** never used before, time a fast-demo run in Gradio end to end. Rehearse twice. Keep a backup screen recording.
+5. Final README pass: fill in §11 links and tick every box in §10.
+
+**✅ Checkpoint C9 — Ready to submit**
+- [ ] All seven deliverables present (§9 table)
+- [ ] All mandatory conditions ticked (§10)
+- [ ] A clean clone plus the README install steps works (re-run Phase 0 steps 3–4 in a fresh folder)
+- [ ] No keys in git history (`git log -p | findstr /i "api_key"` is empty)
+- [ ] Tag `v1.0`
+
+---
+
+## 7. Five-Day Schedule at a Glance
+
+| Day | Daytime (focus) | Night (GPU queue) | Checkpoints |
+|---|---|---|---|
+| 1 | Phase 0 setup → Phase 1 smoke tests, licence research | T2V test renders (S01, S04) | C0, C1 |
+| 2 | Phase 2 analysis/storyboard → Phase 3 generation + consistency | AI clips for S01/S04/S06 | C2, C3 |
+| 3 | Phase 4 retrieval/router → Phase 5 voice/subs → **Phase 6 end-to-end** | AI clips for S02/S03/S05 | C4, C5, **C6** |
+| 4 | Phase 7 API+UI → Phase 8 final samples + benchmarks | QA re-renders | C7, C8 |
+| 5 | Phase 9 reports, presentation, demo rehearsal | — | C9 |
+
+**If behind schedule at the end of Day 3:** drop the commercial comparison testing (keep it documentation-only), the 9:16 and 1:1 exports, second-language subtitles and SFX, in that order. **Never drop** anything in §10.
+
+---
+
+## 8. 6 GB VRAM Survival Guide
+- Run one heavy model at a time: unload Ollama (`keep_alive:0`) and ComfyUI (`/free`) between stages, and run TTS after visuals.
+- ComfyUI: start with `--lowvram` if you get OOM errors. Use fp8 or GGUF weights, put the text encoder (umt5/T5) on CPU, and use tiled VAE decode.
+- Wan2.1-1.3B: 832×480, 33 frames first, 49 frames only if the time allows. 720p is out of reach locally (document it).
+- Keep the laptop cool: elevated stand, performance fan mode. Thermal throttling distorts the benchmarks, so note the ambient conditions.
+- Close the browser and other GPU apps during renders. Watch usage with `nvidia-smi -l 2`.
+
+---
+
+## 9. Deliverables Map (PDF §18)
+
+| # | Deliverable | Where | Phase |
+|---|---|---|---|
+| 01 | Technical research document | `docs/REPORT.md` | 9 |
+| 02 | AI model comparison | `docs/MODEL_COMPARISON.md` + `notebooks/02_*` | 1, 8 |
+| 03 | Functional proof of concept | `engine/`, `api.py`, `app.py` | 2–7 |
+| 04 | Source code repo (code, notebooks, workflows, config, requirements, prompts, storyboards, install, README) | repo root | all |
+| 05 | Video samples (AR nature, AR educational, AR historical, EN cinematic, I2V, consistency) | `outputs/` + links in §11 | 8 |
+| 06 | Cost & infrastructure report | `docs/COST_INFRA.md` | 9 |
+| 07 | Presentation & live demo | `docs/PRESENTATION.md` + Gradio | 9 |
+
+Evaluation weight focus: Arabic & semantics **20%** (Phase 2 eval, reranker) · open-source independence **20%** (all-local stack) · cinematic quality **15%** (prompt study, hybrid routing) · storyboard **10%** · voice/subs/composition **10%** · consistency, research, cost, code and presentation **5% each**.
+
+---
+
+## 10. Mandatory Conditions Checklist (PDF §19) — must all be ✅ before submission
+- [ ] Arabic content supported end to end (input → analysis → narration → subtitles)
+- [ ] Generated scenes match the original meaning (Phase 2 eval + SigLIP QA scores)
+- [ ] Genuine AI-generated video footage included (local T2V and I2V clips)
+- [ ] Stock footage clearly distinguished from AI footage (on-screen labels + `source_type` in JSON)
+- [ ] At least one video model tested with self-hosted inference (Wan2.1 / LTX on the RTX 3050)
+- [ ] Not dependent on any commercial video API (none used in the pipeline)
+- [ ] Source code and technical explanations provided
+- [ ] The workflow can be explained and reproduced (install steps + CLI + demo rehearsal)
+
+---
+
+## 11. Results & Links *(fill in during Phase 8)*
+| Output | File | Duration | Mode | Notes |
+|---|---|---|---|---|
+| Sample 01 | | | | |
+| Sample 02 | | | | |
+| Sample 03 | | | | |
+| Sample 04 | | | | |
+| Sample 05 segment | | | | |
+| Sample 06 consistency | | | | |
+| Standalone T2V | | | | |
+| Standalone I2V | | | | |
+
+### Install & Run *(finalize in Phase 9)*
+```powershell
+git clone <repo>; cd grids-ai-cinematic-engine
+py -3.11 -m venv .venv; .venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env   # add PEXELS_API_KEY, PIXABAY_API_KEY
+ollama pull qwen3:8b
+# start ComfyUI (portable) and place models per comfy_workflows/README notes
+python -m engine.pipeline samples/inputs/01_fisherman_ar.txt   # CLI
+python app.py                                                  # Gradio UI
+uvicorn api:app --port 8000                                    # API → http://localhost:8000/docs
+```
+
+---
+
+## 12. Decisions Log *(append-only; every deviation from this plan goes here)*
+| Date | Decision | Reason | Phase |
+|---|---|---|---|
+| 2026-11-30 | Local-only on RTX 3050 6 GB, 5-day plan | User constraint | — |
+| 2026-11-30 | ComfyUI as the local diffusion server; Ollama for the LLM | Best low-VRAM handling; swapping models needs no code changes | — |
+| | T2V model chosen: | | 1 |
+| | I2V model chosen: | | 1 |
+| | TTS chosen (AR / EN): | | 1 |
+| | LLM tag chosen: | | 1 |
+
+## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*
+- WhisperX word-level karaoke subtitles
+- LoRA per recurring character
+- Remotion templates for titles
+- RIFE frame interpolation for smoother stretched clips
+- Docker image build and cloud deploy
