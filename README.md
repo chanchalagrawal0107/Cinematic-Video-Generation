@@ -97,6 +97,8 @@ API: api.py (FastAPI) · UI: app.py (Gradio) · Orchestrator/CLI: engine/pipelin
 grids-ai-cinematic-engine/
 ├─ README.md                  ← this plan (single source of truth)
 ├─ requirements.txt
+├─ setup_models.sh            ← resumable download of all ComfyUI model weights
+├─ bench/smoke.py             ← Phase 1 smoke tests → bench/results.jsonl
 ├─ .env.example               ← PEXELS_API_KEY=, PIXABAY_API_KEY=
 ├─ .gitignore                 ← .env, outputs/, models/, cache/
 ├─ config.yaml                ← model names, endpoints, resolution, thresholds, max_ai_clips
@@ -458,6 +460,12 @@ uvicorn api:app --port 8000                                    # API → http://
 |---|---|---|---|
 | 2026-11-30 | Local-only on RTX 3050 6 GB, 5-day plan | User constraint | — |
 | 2026-11-30 | ComfyUI as the local diffusion server; Ollama for the LLM | Best low-VRAM handling; swapping models needs no code changes | — |
+| 2026-11-30 | ComfyUI installed via `git clone` + its own `uv` venv (Python 3.12, torch 2.11 cu128) at `../ComfyUI`, not the portable build | Scriptable and reproducible; same result | 0 |
+| 2026-11-30 | Project venv is Python 3.11 + torch 2.6.0 cu124, **separate** from ComfyUI's | `chatterbox-tts 0.1.7` pins torch 2.6 / transformers 5.2 / gradio 6.8 | 0 |
+| 2026-11-30 | Added `setup_models.sh` (resumable weight downloads) and `bench/` (smoke tests) to the repo | Reproducibility; deliverable 04 asks for install instructions and generation scripts | 0 |
+| 2026-11-30 | Downloads run as one sequential priority queue (T2V → I2V → SDXL → LLM → LTX → IP-Adapter) | The link saturates; parallel downloads delayed the critical path | 0 |
+| 2026-11-30 | ComfyUI workflows save PNG frames; `engine/generate.py` muxes them to MP4 with FFmpeg | `SaveVideo` takes a nested dynamic-combo input that's fragile in API format; frames also give the last frame for I2V chaining | 1 |
+| 2026-11-30 | LTX-Video / LTX-2 is **benchmark-only**, never a production dependency | LTX licence forbids use in a product competing with Lightricks; Grids plans a video SaaS | 1 |
 | | T2V model chosen: | | 1 |
 | | I2V model chosen: | | 1 |
 | | TTS chosen (AR / EN): | | 1 |
