@@ -95,15 +95,62 @@ Sources: see §7.
 
 Fixed prompt: *"cinematic wide shot of a fisherman walking on a beach at sunrise, golden light, gentle waves, 35mm film look"*. Negative: *"blurry, distorted, low quality, watermark, text"*. Seed 42.
 
-_Results are filled in by `bench/smoke.py` → `bench/results.jsonl`._
+Raw rows: `bench/results.jsonl` (reproduce with `python bench/smoke.py sdxl wan21_t2v wan22_i2v ltx_t2v ltx_i2v tts`). VRAM peak is polled from `nvidia-smi` once a second, so short spikes may be missed. Every run stayed within the 6 GB card; ComfyUI 0.46 "DynamicVRAM" streams weights from system RAM. All runs took place on 2026-11-30.
 
-<!-- SMOKE_RESULTS -->
+### 5.1 Video and image `[M]`
+
+| Model (file) | Mode | Settings | Output | Wall time | **s per output-second** | VRAM peak | Visual verdict |
+|---|---|---|---|---|---|---|---|
+| **Wan 2.1 T2V-1.3B** fp16 (2.84 GB) + umT5 fp8 | T2V | 832×480, 33 f @16 fps, 30 steps, uni_pc, shift 8, cfg 6 | 2.06 s | 451 s (~12–14.6 s/step) | **219** | 5.51 GB | Strong prompt adherence: golden sunrise, beach, a figure walking along the shoreline, coherent waves. Small subject, no artifacts |
+| **Wan 2.2 TI2V-5B** GGUF Q4_K_M (3.4 GB) | I2V | 832×480, 33 f @24 fps, 20 steps, cfg 5 | 1.38 s | 249 s | **181** | 5.93 GB (limit) | Subject identity, silhouette and hat preserved. Natural walking and wave motion, slight horizon shift |
+| LTX-Video 2B 0.9.8 distilled fp8 (4.46 GB) + T5 fp8 | T2V | 768×512, 49 f @24 fps, 8 steps, cfg 1 | 2.04 s | 36 s | **18** | 5.35 GB | **Weak semantics**: a generic figure walking *out of the sea*, no fishing context, blown-out sun, softer detail |
+| LTX-Video 2B 0.9.8 distilled fp8 | I2V | 768×448, 49 f @24 fps, 8 steps | 2.04 s | 32 s | **16** | 5.61 GB | Good: identity preserved, gentle motion. Comparable to Wan 2.2 at about 11× the speed |
+| SDXL base 1.0 (6.94 GB) | T2I | 1024×576, 25 steps dpmpp_2m karras, cfg 6.5 | 1 image | 34 s | — | 5.00 GB | Cinematic, well composed. **Semantic drift**: "fisherman" became an angler with a rod, not nets. Storyboard prompts must spell out objects from the source text |
+
+Contact sheets are in `bench/out/*_sheet.png` (gitignored, so regenerate with the command above).
+
+### 5.2 Speech `[M]`, intelligibility via faster-whisper-medium WER (lower is better)
+
+Test sentence (AR): «مع بزوغ الفجر، خرج الصياد من منزله الصغير المطل على البحر، وحمل شباكه متجهاً نحو قاربه الخشبي.» (EN): Sample 04 first sentence.
+
+| Model | Lang | Audio | Wall time | VRAM | **WER** | Notes |
+|---|---|---|---|---|---|---|
+| **Piper `ar_JO-kareem-medium`** | AR | 12.0 s | 14.9 s (incl. first-run voice download) | ~0.3 GB (CPU) | **0.059** | Deterministic. The one error (بزوغ→بزور) is likely Whisper's. Slow, clear delivery |
+| Chatterbox Multilingual 0.1.7 | AR | 7.0–8.3 s | ~24 s | 3.5 GB | **0.118–0.412** (8 runs, 4 settings × 2 seeds) | Mispronunciations (خرج→كرج, الصياد→السيار) typical of an English-accented reference voice. `cfg_weight=0` didn't fix it reliably |
+| **Piper `en_US-lessac-medium`** | EN | 5.7 s | 10 s | — | **0.000** | |
+| Chatterbox Multilingual | EN | 6.0 s | 8 s | 4.7 GB | 0.176 | Hallucinated a repeated tail ("…Add morning mist!"). More expressive prosody |
+
+Setup issue found: Chatterbox's watermarker (`resemble-perth`) silently fails without `pkg_resources`, so `setuptools<81` is now pinned in `requirements.txt`.
+
+### 5.3 Language model `[M]`
+
+| Model | Test | Result |
+|---|---|---|
+| Qwen3-8B Q4_K_M (Ollama 0.40.19, `think:false`) | «مرحبا! عرّف بنفسك في جملة واحدة.» | Fluent MSA reply. **12.6 tok/s** generation, 52.8 tok/s prompt, 7.6 s warm load (first cold load 32 s). Full Arabic analysis evaluation is in Phase 2 |
+
+Pitfall: Arabic sent through `curl -d` in Git Bash on Windows arrived mangled, so the model couldn't read it. Always call the APIs from Python, where UTF-8 is guaranteed.
 
 ---
 
 ## 6. Decision
 
-<!-- DECISION -->
+Decision gate C1 (2026-11-30):
+
+| Role | **Chosen (production default)** | Secondary | Why |
+|---|---|---|---|
+| T2V | **Wan 2.1 T2V-1.3B** (Apache-2.0) | — | Best semantic adherence of what fits in 6 GB, clean licence. Cost: ~3.6 min of GPU per output-second, so AI clips are rationed by the router (`max_ai_clips`) and batch-rendered overnight |
+| I2V | **Wan 2.2 TI2V-5B GGUF Q4_K_M** (Apache-2.0) | LTX-Video 2B distilled, used **only** for fast internal previews | Wan: licence-clean, identity preserved. LTX is ~11× faster with similar I2V quality but its licence bars competing products, so it's never in the shipped pipeline |
+| Image | **SDXL base 1.0** | FLUX.1-schnell (not yet tested) | 34 s per keyframe; IP-Adapter path for consistency (Phase 3) |
+| TTS AR | **Piper `ar_JO-kareem-medium`** | Chatterbox (expressive mode, WER-gated: up to 3 seeds, keep it only if WER ≤ 0.15, else fall back to Piper) | 7× lower WER, deterministic, runs on CPU so it never competes with the video model for VRAM |
+| TTS EN | **Piper `en_US-lessac-medium`** | Chatterbox (same gate) | WER 0 vs 0.18 with a hallucinated tail |
+| STT/QA | faster-whisper medium (int8) | — | WER gate and subtitle QA |
+| LLM | **Qwen3-8B** (`qwen3:8b`, Ollama) | ALLaM-7B (Phase 2 comparison) | Fluent Arabic, 12.6 tok/s, Apache-2.0 |
+
+**Known limits to carry forward**
+1. Wan clips are 2–3 s per render, so a 5 s scene needs a slow-down (`setpts`), a ping-pong loop, or two chained renders. This is already planned in Phase 6.
+2. Wan 2.2 I2V peaks at 5.93 GB at 33 frames. Longer clips rely on ComfyUI DynamicVRAM offload; the 49-frame cost is measured in the overnight queue.
+3. Arabic has a **male voice only** in Piper. A female Arabic voice needs Chatterbox with a female reference clip (WER-gated), or a commercial benchmark.
+4. WER measures intelligibility, not naturalness. A human listening pass on `bench/out/tts_*.wav` is still needed.
 
 ---
 

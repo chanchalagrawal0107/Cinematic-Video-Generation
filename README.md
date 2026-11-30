@@ -18,7 +18,7 @@
 6. **AI footage and stock footage are always labelled**, both in the storyboard JSON (`source_type`) and on screen as a small corner tag.
 7. **Measured ≠ projected.** Every number in the reports carries a `[M]` (measured on this laptop) or `[P]` (projected) tag.
 8. **No secrets in git.** API keys go only in `.env`, which is gitignored. `.env.example` is committed.
-9. **Commit at every checkpoint** with the message `checkpoint: C<n> <name>`.
+9. **The user commits at every checkpoint** with the message `checkpoint: C<n> <name>`. Claude never runs `git commit`; it says when a checkpoint is ready.
 
 ---
 
@@ -80,7 +80,7 @@ API: api.py (FastAPI) · UI: app.py (Gradio) · Orchestrator/CLI: engine/pipelin
 | Image-to-Video | **Wan2.2-TI2V-5B GGUF Q4** (Apache-2.0) via ComfyUI-GGUF | LTX-Video I2V → SVD-XT (Stability Community Licence) | AnimateDiff |
 | Image generation | **SDXL base 1.0** (OpenRAIL++) + **IP-Adapter Plus** for character keyframes | FLUX.1-schnell GGUF Q4 (Apache-2.0) | FLUX.1-dev (non-commercial) |
 | Media rerank | **SigLIP** `google/siglip-base-patch16-224` (Apache-2.0) | OpenCLIP ViT-B-32 | — |
-| TTS (Arabic + English) | **Chatterbox Multilingual** (MIT, Arabic supported) | **Piper** `ar_JO-kareem` / `en_US` (CPU, fast) | XTTS-v2 (non-commercial), ElevenLabs, Amazon Polly |
+| TTS (Arabic + English) | **Piper** `ar_JO-kareem-medium` / `en_US-lessac-medium` (MIT, CPU) *(changed in Phase 1, see §12)* | **Chatterbox Multilingual** (MIT), expressive mode, WER-gated | XTTS-v2 (non-commercial), ElevenLabs, Amazon Polly |
 | STT / alignment QA | **faster-whisper** `small`/`medium` (MIT) | WhisperX (BSD) | Montreal Forced Aligner (documented only) |
 | Composition | **FFmpeg full build** (gyan.dev, with libass + HarfBuzz) | MoviePy | Remotion (documented only) |
 | Stock media | **Pexels API**, **Pixabay API** | Openverse, Wikimedia Commons | Getty/Shutterstock (paid; documented only) |
@@ -188,11 +188,11 @@ grids-ai-cinematic-engine/
 7. Write the six sample inputs to `samples/inputs/` (Samples 01–04 and 06 from the PDF, plus a 250–400 word Arabic text for 05; a water-cycle or "Ibn Battuta" style passage works).
 
 **✅ Checkpoint C0 — Environment**
-- [ ] `nvidia-smi` shows the RTX 3050 and `torch.cuda.is_available() == True`
-- [ ] `ffmpeg` has libass, xfade, zoompan, sidechaincompress and loudnorm
-- [ ] `ollama run qwen3:8b "مرحبا"` replies in Arabic
-- [ ] ComfyUI opens at `http://127.0.0.1:8188`
-- [ ] Repo initialized and first commit `checkpoint: C0 environment` made
+- [x] `nvidia-smi` shows the RTX 3050 and `torch.cuda.is_available() == True`
+- [x] `ffmpeg` has libass, xfade, zoompan, sidechaincompress and loudnorm
+- [x] `ollama run qwen3:8b "مرحبا"` replies in Arabic
+- [x] ComfyUI opens at `http://127.0.0.1:8188`
+- [x] Repo initialized and first commit `checkpoint: C0 environment` made
 **Fallback:** if the CUDA torch install fails, use the version matching the installed driver (`cu121`/`cu124`). If disk is short, skip LTX and Wan2.2 for now and keep Wan2.1-1.3B and SDXL.
 
 ---
@@ -210,10 +210,10 @@ grids-ai-cinematic-engine/
 5. **Overnight render #1:** queue Wan/LTX T2V for 4–6 prompts from Sample 01 and Sample 04 (a simple Python loop calling the ComfyUI API).
 
 **✅ Checkpoint C1 — Models chosen**
-- [ ] At least one T2V model produced a clip locally (**covers mandatory self-hosted inference**)
-- [ ] At least one I2V model produced a clip locally
-- [ ] Arabic TTS produced intelligible audio
-- [ ] §12 Decisions Log is filled in and the overnight queue is running
+- [x] At least one T2V model produced a clip locally (**covers mandatory self-hosted inference**)
+- [x] At least one I2V model produced a clip locally
+- [x] Arabic TTS produced intelligible audio
+- [x] §12 Decisions Log is filled in and the overnight queue is running
 **Fallback:** if no I2V model fits, use SVD-XT through diffusers with `enable_model_cpu_offload()` and `decode_chunk_size=2`. If Wan T2V is too slow, LTX becomes primary and Wan is used for one hero clip only.
 
 ---
@@ -466,10 +466,12 @@ uvicorn api:app --port 8000                                    # API → http://
 | 2026-11-30 | Downloads run as one sequential priority queue (T2V → I2V → SDXL → LLM → LTX → IP-Adapter) | The link saturates; parallel downloads delayed the critical path | 0 |
 | 2026-11-30 | ComfyUI workflows save PNG frames; `engine/generate.py` muxes them to MP4 with FFmpeg | `SaveVideo` takes a nested dynamic-combo input that's fragile in API format; frames also give the last frame for I2V chaining | 1 |
 | 2026-11-30 | LTX-Video / LTX-2 is **benchmark-only**, never a production dependency | LTX licence forbids use in a product competing with Lightricks; Grids plans a video SaaS | 1 |
-| | T2V model chosen: | | 1 |
-| | I2V model chosen: | | 1 |
-| | TTS chosen (AR / EN): | | 1 |
-| | LLM tag chosen: | | 1 |
+| 2026-11-30 | **T2V: Wan 2.1 T2V-1.3B** (832×480, 30 steps; ~219 s per output-second, 5.5 GB peak) | Best semantic adherence that fits 6 GB; Apache-2.0. LTX is 12× faster but showed weak semantics and has a restrictive licence | 1 |
+| 2026-11-30 | **I2V: Wan 2.2 TI2V-5B GGUF Q4_K_M** (~181 s per output-second, 5.9 GB peak). LTX 2B I2V allowed for internal previews only | Identity preserved, Apache-2.0 | 1 |
+| 2026-11-30 | **TTS: Piper for AR (`ar_JO-kareem-medium`) and EN (`en_US-lessac-medium`)**; Chatterbox demoted to WER-gated expressive mode | Measured Whisper WER: Piper AR 0.059 vs Chatterbox AR 0.12–0.41; Piper EN 0.0 vs 0.18. Runs on CPU, leaving VRAM free. **Plan deviation** from §3 | 1 |
+| 2026-11-30 | **LLM: `qwen3:8b`** (Q4_K_M, `think:false`) | Fluent Arabic, 12.6 tok/s; ALLaM-7B compared in Phase 2 | 1 |
+| 2026-11-30 | Never send Arabic through shell `curl`; call Ollama/ComfyUI from Python | Git Bash on Windows mangled the UTF-8 Arabic in `curl -d` | 1 |
+| 2026-11-30 | Claude doesn't commit; the user commits each checkpoint | User instruction (rule 9 updated) | — |
 
 ## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*
 - WhisperX word-level karaoke subtitles

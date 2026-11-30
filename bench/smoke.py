@@ -94,6 +94,19 @@ def wan22_i2v(frames=33, steps=20, width=832, height=480):
            image=generate.upload_image(src))
 
 
+def ltx_t2v(frames=49, steps=8):
+    _video("ltx_t2v", "ltxv-2b-0.9.8-distilled-fp8", "t2v_ltx", 24,
+           dict(prompt=PROMPT, negative=NEG, width=768, height=512, frames=frames, steps=steps, seed=42))
+
+
+def ltx_i2v(frames=49, steps=8):
+    src = OUT / "sdxl" / "smoke_sdxl_00001_.png"
+    _video("ltx_i2v", "ltxv-2b-0.9.8-distilled-fp8", "i2v_ltx", 24,
+           dict(prompt="the fisherman walks slowly along the shore, waves roll in, camera slowly tracks", negative=NEG,
+                width=768, height=448, frames=frames, steps=steps, seed=42, source=src.name),
+           image=generate.upload_image(src))
+
+
 # ---------- speech ----------
 
 def _norm(s):
