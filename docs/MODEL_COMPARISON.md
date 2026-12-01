@@ -155,6 +155,83 @@ Method: `bench/eval_llm.py` (see `notebooks/01_llm_arabic_eval.ipynb`). Same six
 
 **Failure modes found and fixed while tuning (each is a validator or rule now):** the model wrote the analysis in Arabic; prompts came out empty; prompts became meta-labels ("The subject is…"); it invented a time of day; system-prompt examples leaked into the output; it merged scenes below the target count; character references didn't match ids. **Remaining known flaws:** non-visual words in prompts ("scent", "sound"), which T2V ignores; `name_original` sometimes back-translated; the camera-variety rule is only partly followed (3 static shots in Sample 01); an opening scene that carries narration is sometimes described as "silent".
 
+### 5.5 Character consistency: Phase 3, Sample 06 `[M]`
+
+Pipeline (`engine/generate.py: character_scenes`, run with `python bench/phase3.py consistency`):
+1. **Reference:** 4 SDXL candidates from the bible (full body, front-facing, grey studio, 1024², seeds `seed..seed+3`). The candidate SigLIP rates closest to the bible text is kept as `outputs/<job>/char_<id>.png`; a person can overwrite that file to override the pick.
+2. **Keyframe per scene:** SDXL + IP-Adapter Plus (ViT-H) from that reference, using the scene prompt (which already contains the bible verbatim) and seed `char.seed + scene index`.
+3. **I2V per keyframe:** Wan 2.2 TI2V-5B Q4, 49 frames @24 fps (2.04 s), 20 steps, low-motion prompt suffix.
+4. **Last-frame chaining** is used only when a scene directly follows one at the same location with the same cast (`chain="auto"`). `chain="all"` is the README fallback and was measured below.
+
+Contact sheet: [`docs/img/consistency_06.jpg`](img/consistency_06.jpg). Row 1: reference + 3 keyframes. Row 2: last frame of each I2V clip. Row 3: the chained fallback.
+
+| Step | Time `[M]` | VRAM peak | Note |
+|---|---|---|---|
+| 4 reference candidates (1024²) | 209 s total (~50 s each) | ~5.0 GB | + SigLIP pick < 2 s |
+| IP-Adapter keyframe (1024×576) | 36–64 s (first one includes loading CLIP-ViT-H + adapter) | ~5.9 GB | about 4 s/it vs 1.2 s/it without the adapter (weights stream from RAM) |
+| I2V clip, 49 frames | 246–337 s | 5.96 GB | ≈ 120–165 s per output-second |
+| **Whole Sample 06 (3 scenes)** | **≈ 21 min** (209 + 139 + 901 s) | | 1 reference set + 3 keyframes + 3 clips |
+
+**IP-Adapter tuning (sweep on S01/S02, same seed).**
+| weight / start_at / end_at | Result |
+|---|---|
+| no adapter | Correct scenes, but a different boy in each, and a cartoon look (the LLM's negative prompt has no "cartoon") |
+| 0.7 / 0.0 / 1.0 and 0.5 / 0.0 / 0.8 | **Copies the reference photo**: grey studio backdrop and the same pose in every scene; the house, lane and garden are lost |
+| 0.7 / 0.3 / 1.0 | Scene correct; one keyframe had a semi-transparent "ghost" body |
+| **0.6 / 0.2 / 1.0 (chosen)** | Scene correct, same boy in all 3, no ghosting |
+
+The fix is to start the adapter at step 20% so the text prompt sets the composition first. A lower weight alone didn't help.
+
+**Keyframe → I2V vs last-frame chaining (SigLIP, clip mid-frame vs the scene's description):**
+| Scene | Keyframe → I2V | Chained from previous clip |
+|---|---|---|
+| S01 house door | 0.191 | 0.189 (same start) |
+| S02 palm-lined lane | **0.097** | 0.047 |
+| S03 garden | **0.081** | −0.009 |
+
+Chaining keeps the boy but **can never leave the first location**: I2V animates the start image and does not change the set, so S02 and S03 stay at the house door. Chaining is therefore valid only for same-place continuations (the `auto` rule), not as a general drift fix.
+
+**Observed limits (by eye, all 6 clips):**
+1. **Identity within a clip is stable.** No face or clothing drift over 2 s at low motion; the walking boy in S02 keeps his scarf and shorts.
+2. **Clothing across scenes:** the hair, red-and-white scarf, white top, checked shorts and sandals persist. In S03 the scarf thins to a strip and the top turns into a long open robe. The original bible says *thobe*, but SDXL drew a shirt with shorts in 3 of 4 candidates, and SigLIP scored thobe vs shirt+shorts as a tie (0.182 vs 0.183). Fine clothing semantics need a human pick or a larger scorer.
+3. **Face:** in wide shots the face is ~40 px tall, so identity there means hair + silhouette + clothes. Faces are plausible but generic. In the chained run the face darkens and smears a little more with each generation.
+4. **Hands:** no malformed hands at this scale (hands are small and mostly at the sides). Close-ups were not tested.
+5. **Look:** IP-Adapter carries over the studio-lit, smooth look of the reference, so keyframes read as CGI/doll-like rather than photographic. A reference shot in natural light would probably help (not tried).
+6. **Prop leakage:** bible nouns plus the adapter spawn extra objects (loose sandals lying on the ground in S01/S03).
+7. **Prompt adherence:** "green garden with blooming flowers" became pink blossom trees.
+
+### 5.6 Cinematic prompt study (PDF §3.5) `[M]`
+
+Same scene, same seed (7), Wan 2.1 T2V-1.3B, 832×480, 33 frames, 30 steps. **Each variant took 365 s, 5.5–5.7 GB peak.** Grid: [`docs/img/prompt_study.jpg`](img/prompt_study.jpg) (first / middle / last frame per variant). Reproduce with `python bench/phase3.py prompt_study`. SigLIP is the middle frame vs a fixed target description (*"a fisherman walking towards a wooden boat on a beach at sunrise, golden light"*).
+
+| Variant | Prompt added | SigLIP | What changed (by eye) |
+|---|---|---|---|
+| 1 plain | *"a fisherman walks to his boat on the beach in the morning"* | 0.101 | Flat midday-blue light ("morning" ignored); the man walks beside the boat; static camera; a foliage overhang frames the shot |
+| 2 + camera | *"wide shot, slow tracking shot following him from behind"* | **0.138** | The man now walks *toward* the boat with the camera behind him, so the action matches the text best. Light is still flat |
+| 3 + lighting & lens | *"golden hour backlight, low sun flare on calm sea, 35mm lens, shallow depth of field, film grain, photorealistic"* | 0.049 | The golden backlit look arrives, but **"35mm / film grain" is taken literally: black film-frame borders**. The subject shrinks to a small silhouette |
+| 4 + negative | generic artifact list + *"cartoon, oversaturated, static image, frozen"* | 0.082 | Borders gone and the most cinematic grade (sun flare, warm sea), but the man is now *on* the boat; the camera is still static |
+
+**Takeaways for the storyboard prompts (Phase 2 output feeds this directly):**
+1. Camera and action wording improves *semantic* adherence more than style words do. Keep `camera_movement` in the prompt.
+2. Lens and film vocabulary is risky with Wan 2.1 1.3B: "35mm / film grain" creates literal film borders. Our generic negative prompt prevents this, so a negative prompt is always sent.
+3. Lighting words change the look strongly but turn people into silhouettes. Scenes where a character must be recognisable should avoid "backlight".
+4. 33 frames (2 s) is too short to show a "slow tracking" move. Camera motion is mostly visible only in variant 2.
+5. Limits of this study: one seed and one scene, and a single SigLIP frame score. The numbers are indicative, not a benchmark (Phase 8 runs 3 prompts on every model).
+
+### 5.7 Render #2: character scenes of Samples 01 and 04 `[M]`
+
+The router isn't built yet (Phase 4), but its first rule ("recurring character → `ai_image_i2v`") already fixes these scenes, so they were rendered from the Phase 2 storyboards with `python -m engine.generate samples/storyboards/01_fisherman_ar.json samples/storyboards/04_explorer_en.json` → `outputs/<job>/clips/`, with each scene's `asset_path`, `source_type`, `provider` and `license` filled into `outputs/<job>/storyboard.json`.
+
+| Sample | Scenes | Reference (4 cand.) | Keyframes | I2V clips | Total | Verdict (by eye) |
+|---|---|---|---|---|---|---|
+| 01 fisherman | S02, S03, S05 | 158 s | 28–36 s | 244–252 s | 16.5 min | Photorealistic. Same straw hat, grey beard and white tunic in all 3. **S02 failed** (see below) |
+| 04 explorer | S02, S03 | 147 s | 28–36 s | 328–358 s | 15 min | Same face, backpack, map and grey/khaki clothes in forest and waterfall; no drift |
+
+**Failures, inputs for Phase 4 QA:**
+1. **Sample 01 S02 "The fisherman leaves his house"** (a close-up): the keyframe is a portrait against a studio-grey backdrop (no house), and during I2V the camera drifts onto the net until the fisherman leaves the frame. SigLIP against the full scene prompt gives first/mid/last frames 0.124 / 0.128 / **0.089**, while the good clips score 0.14–0.17 on every frame. **Phase 4 QA must score the last frame too:** I2V failures appear at the end of a clip, so a middle-frame check alone would pass this clip.
+2. Close-up prompts make IP-Adapter fall back to the reference's studio backdrop more often than wide prompts do. Candidate fix: a re-roll with a new seed when QA fails (Phase 4 regeneration path).
+3. Bible quality from Phase 2 carries straight through. The fisherman bible includes a prop ("carrying a fishing net") despite the permanent-appearance rule, and it has no regional cues, so the man reads as generic or East Asian rather than Arab. Character prompts need culturally specific bible text (an analysis-prompt fix, not a generation fix).
+
 ---
 
 ## 6. Decision

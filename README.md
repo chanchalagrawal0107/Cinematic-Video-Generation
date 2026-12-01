@@ -251,9 +251,9 @@ grids-ai-cinematic-engine/
 5. **Overnight render #2:** AI clips for every scene the router (Phase 4) will give to AI in Samples 01, 04 and 06. If the router isn't ready yet, render one hero scene per sample.
 
 **✅ Checkpoint C3 — Generation**
-- [ ] `t2i`, `t2v` and `i2v` are callable from Python with no manual ComfyUI clicks
-- [ ] Sample 06: three clips of the same character, contact sheet saved, observed limits written down (face drift, clothing changes, hands)
-- [ ] Prompt-study grid saved
+- [x] `t2i`, `t2v` and `i2v` are callable from Python with no manual ComfyUI clicks (`engine/generate.py`; CLI `python -m engine.generate <storyboard.json>`)
+- [x] Sample 06: three clips of the same character, contact sheet saved (`docs/img/consistency_06.jpg`), observed limits written down (`docs/MODEL_COMPARISON.md` §5.5)
+- [x] Prompt-study grid saved (`docs/img/prompt_study.jpg`, findings in §5.6)
 - [ ] Commit `checkpoint: C3 generation`
 **Fallback:** if IP-Adapter drifts too much, use one keyframe plus I2V with three different camera/motion prompts and last-frame chaining. If I2V is too slow, use the keyframe with a Ken Burns effect (in Phase 6) and keep one real I2V clip for the demo.
 
@@ -482,6 +482,13 @@ uvicorn api:app --port 8000                                    # API → http://
 | 2026-11-30 | Scene count comes from screen time (`words ÷ measured speech rate`, or the target duration) at about 6 s per scene, not from word count | English is read about 2× faster than Arabic, so word-based counts gave 2.4 s English scenes | 2 |
 | 2026-11-30 | Ollama `num_ctx` 6144 (not 8192) + one retry on HTTP 500 | 8192 put qwen3:8b at 6.6 GB (37% CPU) and triggered a CUDA OOM on reload; the longest call is ~4.5k tokens | 2 |
 | 2026-11-30 | Sample 06 input rewritten from a character sheet into narrative prose | The sheet format produced close-ups of eyes and feet instead of the three PDF scenes (house → lane → garden) | 2 |
+| 2026-12-01 | IP-Adapter Plus runs at **weight 0.6, start_at 0.2** (not 0.6–0.8 from step 0) | Measured sweep: from step 0 every keyframe copied the reference photo itself (grey studio, same pose) and lost the scene; 0.7/0.3 left a semi-transparent "ghost" body; 0.6/0.2 kept scene + identity | 3 |
+| 2026-12-01 | Best-of-4 reference is picked by SigLIP vs the bible; a hand-picked `outputs/<job>/char_<id>.png` overrides it | SigLIP-base scored a thobe and a shirt+shorts almost equal (0.183 vs 0.182): fine attributes are beyond it, so a human override is kept | 3 |
+| 2026-12-01 | Every negative prompt = the LLM's scene negative + generic artifact list + anti-cartoon terms for realism styles | The LLM's negatives ("modern objects, plastic…") never exclude illustration; SDXL rendered Sample 06 as a cartoon even without IP-Adapter | 3 |
+| 2026-12-01 | I2V chaining: `auto` chains a scene from the previous clip's last frame only when it directly follows with the same location and cast; `all` = README fallback | Different locations (house → lane → garden) need a new keyframe; same-place continuations need continuity | 3 |
+| 2026-12-01 | Overnight render #2 = all recurring-character scenes of Samples 01, 04, 06 (keyframe→I2V), rendered in the daytime (~55 min of GPU) | The router isn't built, but its rule 1 already sends these scenes to `ai_image_i2v`; non-character scenes wait for the Phase 4 stock score | 3 |
+| 2026-12-01 | Phase 4 QA must SigLIP-score the **first, middle and last** frames of AI clips (not just one) | Sample 01 S02 drifted off the subject only at the end of the clip (last-frame score 0.089 vs ≥0.124 earlier) | 3 |
+| 2026-12-01 | `engine/retrieve.py` started in Phase 3 with the SigLIP scorer only; `sentencepiece` added to requirements | Needed for the best-of-4 pick and QA; transformers 5 won't load the SigLIP tokenizer without sentencepiece | 3 |
 
 ## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*
 - WhisperX word-level karaoke subtitles

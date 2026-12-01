@@ -4,6 +4,7 @@ ComfyUI is the local diffusion server (README §2). Swapping a model = editing a
 """
 import json
 import os
+import shutil
 import time
 import uuid
 from pathlib import Path
@@ -80,3 +81,163 @@ def frames_to_mp4(frames, out, fps):
 def free():
     """Unload all models from VRAM (one GPU model at a time, README §0 rule 3)."""
     requests.post(f"{COMFY}/free", json={"unload_models": True, "free_memory": True})
+
+
+# ---------- typed wrappers (README Phase 3 step 1) ----------
+
+NEG = "blurry, distorted, low quality, watermark, text, deformed hands, extra fingers"
+IMG_SIZE = {"16:9": (1024, 576), "9:16": (576, 1024), "1:1": (1024, 1024)}  # SDXL-native buckets
+VID_SIZE = {"16:9": (832, 480), "9:16": (480, 832), "1:1": (640, 640)}     # Wan needs multiples of 32, ~480p fits 6 GB
+REALISM_NEG = "cartoon, illustration, painting, anime, 3d render, cgi"
+MOTION = {"low": "subtle natural motion, slow steady camera", "medium": "natural motion, smooth camera movement",
+          "high": "dynamic motion, fast camera movement"}  # Wan has no motion knob; it is steered by the prompt
+
+
+def negative(scene_neg, style=""):
+    """Scene negative + the generic one (the LLM's list never covers artifacts) + anti-cartoon terms for realism styles."""
+    return ", ".join(x for x in (scene_neg, NEG, REALISM_NEG if "real" in style.lower() else "") if x)
+
+
+def t2i(prompt, out, neg=NEG, seed=0, w=1024, h=576):
+    """SDXL text → image, saved at out (png)."""
+    out = Path(out)
+    paths, _ = run("t2i_sdxl", out.parent, prompt=prompt, negative=neg, seed=seed, width=w, height=h, prefix=out.stem)
+    return paths[0].replace(out)
+
+
+def t2i_ref(prompt, ref_img, out, neg=NEG, seed=0, w=1024, h=576, weight=0.6, start_at=0.2, end_at=1.0):
+    """SDXL + IP-Adapter Plus: text → image that keeps the identity/clothing of ref_img.
+    start_at > 0 lets the text prompt lay out the composition before the reference is applied."""
+    out = Path(out)
+    paths, _ = run("t2i_ipadapter", out.parent, prompt=prompt, negative=neg, seed=seed, width=w, height=h,
+                   image=upload_image(ref_img), weight=weight, start_at=start_at, end_at=end_at, prefix=out.stem)
+    return paths[0].replace(out)
+
+
+def _clip(workflow, out, fps, **values):
+    out = Path(out)
+    fdir = out.with_name(out.stem + "_frames")
+    shutil.rmtree(fdir, ignore_errors=True)  # a regenerated clip must not mix with old frames
+    frames, _ = run(workflow, fdir, prefix=out.stem, **values)
+    return frames_to_mp4(frames, out, fps)
+
+
+def t2v(prompt, out, neg=NEG, seed=0, frames=49, w=832, h=480, steps=30):
+    """Wan2.1 T2V-1.3B, 16 fps → out (mp4). frames must be 4n+1."""
+    return _clip("t2v_wan21", out, 16, prompt=prompt, negative=neg, seed=seed, frames=frames, width=w, height=h, steps=steps)
+
+
+def i2v(image, prompt, out, frames=49, motion="low", neg=NEG, seed=0, w=832, h=480, steps=20):
+    """Wan2.2 TI2V-5B (GGUF Q4), 24 fps, animating image → out (mp4). frames must be 4n+1."""
+    return _clip("i2v_wan22", out, 24, image=upload_image(image), prompt=f"{prompt.rstrip('. ')}. {MOTION[motion]}.",
+                 negative=neg, seed=seed, frames=frames, width=w, height=h, steps=steps)
+
+
+def last_frame(clip):
+    """Last PNG frame of a clip made by t2v/i2v (start image for the next chained I2V clip)."""
+    return sorted(Path(clip).with_name(Path(clip).stem + "_frames").glob("*.png"))[-1]
+
+
+# ---------- character consistency (README Phase 3 step 2) ----------
+
+REF_PROMPT = ("full body character reference photo of {bible}, standing upright facing the camera, neutral expression, "
+              "arms relaxed at sides, plain light grey studio background, soft even lighting, sharp focus, photorealistic")
+REF_NEG = NEG + ", multiple people, cropped body, props, busy background"
+
+
+def make_reference(char, job_dir, n=4):
+    """Reference image from the bible: n SDXL candidates (seeds seed..seed+n-1); keeps the one SigLIP rates closest
+    to the bible text. Sets char.reference_image; returns the candidates' scores."""
+    from engine import retrieve
+    job_dir = Path(job_dir)
+    cands = [t2i(REF_PROMPT.format(bible=char.bible), job_dir / "ref" / f"{char.id}_{i}.png", REF_NEG, char.seed + i,
+                 1024, 1024) for i in range(n)]  # square: CLIP-vision centre-crops, a portrait would lose head/feet
+    free()
+    scores = retrieve.siglip_scores(cands, char.bible)
+    best = job_dir / f"char_{char.id}.png"
+    shutil.copy(cands[scores.index(max(scores))], best)
+    char.reference_image = str(best)
+    return scores
+
+
+def chain_plan(scenes, chars, chain="auto"):
+    """[(scene, chained)] for scenes showing a recurring character; see character_scenes for the chain rule."""
+    plan, prev = [], None
+    for s in scenes:
+        if not any(c in chars for c in s.characters):
+            prev = prev if chain == "all" else None  # "auto" chains only directly consecutive scenes
+            continue
+        plan.append((s, prev is not None and (chain == "all" or (s.location == prev.location and s.characters == prev.characters))))
+        prev = s
+    return plan
+
+
+def character_scenes(sb, job_dir, frames=49, motion="low", chain="auto", weight=0.6, start_at=0.2):
+    """Every scene with a recurring character → keyframe (SDXL + IP-Adapter from the character reference, same bible
+    and seed family) → low-motion I2V clip. Fills the scene's asset fields; returns {step: seconds}.
+    start_at 0.2: from step 0 IP-Adapter copies the reference photo itself (studio backdrop, pose) instead of the scene.
+
+    chain="auto": a scene that directly follows one with the same location and cast starts from that clip's last
+    frame instead of a new keyframe (continuity). chain="all": every character scene after the first does
+    (README fallback when IP-Adapter drifts).
+    """
+    job_dir = Path(job_dir)
+    chars = {c.id: c for c in sb.characters}
+    timings = {}
+    plan = chain_plan(sb.scenes, chars, chain)
+    neg = {s.id: negative(s.negative_prompt, sb.style) for s, _ in plan}
+
+    for cid in dict.fromkeys(c for s, _ in plan for c in s.characters if c in chars):
+        c = chars[cid]
+        if (job_dir / f"char_{cid}.png").exists():  # already made, or hand-picked from ref/ to override SigLIP
+            c.reference_image = str(job_dir / f"char_{cid}.png")
+        if not (c.reference_image and Path(c.reference_image).exists()):
+            t0 = time.time()
+            make_reference(c, job_dir)
+            timings[f"reference_{cid}"] = round(time.time() - t0, 1)
+
+    # Two passes so each model loads once: all keyframes (SDXL), then all clips (Wan).
+    w, h = IMG_SIZE[sb.aspect_ratio]
+    keyframes = {}
+    for s, chained in plan:
+        if chained:
+            continue
+        # ponytail: one IP-Adapter reference per keyframe (the scene's first character); 2+ characters need attention masks
+        c = chars[next(c for c in s.characters if c in chars)]
+        t0 = time.time()
+        keyframes[s.id] = t2i_ref(s.prompt, c.reference_image, job_dir / f"keyframe_{s.id}.png", neg[s.id],
+                                  c.seed + sb.scenes.index(s), w, h, weight, start_at)
+        timings[f"keyframe_{s.id}"] = round(time.time() - t0, 1)
+    free()
+
+    vw, vh = VID_SIZE[sb.aspect_ratio]
+    clip = None
+    for s, chained in plan:
+        c = chars[next(c for c in s.characters if c in chars)]
+        t0 = time.time()
+        clip = i2v(last_frame(clip) if chained else keyframes[s.id], s.prompt, job_dir / "clips" / f"{s.id}.mp4", frames,
+                   motion, neg[s.id], c.seed + sb.scenes.index(s), vw, vh)
+        timings[f"i2v_{s.id}"] = round(time.time() - t0, 1)
+        s.asset_path, s.source_type = str(clip), "ai_image_i2v"
+        s.provider = "sdxl-1.0+ip-adapter-plus -> wan2.2-ti2v-5b-q4" + (" (chained from previous clip)" if chained else "")
+        s.license = "AI-generated (SDXL OpenRAIL++, Wan2.2 Apache-2.0)"
+    free()
+    return timings
+
+
+if __name__ == "__main__":
+    # Render all recurring-character scenes of storyboards: python -m engine.generate samples/storyboards/06_*.json
+    import argparse
+    from engine.schema import Storyboard
+    ap = argparse.ArgumentParser()
+    ap.add_argument("storyboards", nargs="+")
+    ap.add_argument("--frames", type=int, default=49)
+    ap.add_argument("--chain", choices=["auto", "all"], default="auto")
+    a = ap.parse_args()
+    for f in a.storyboards:
+        sb = Storyboard.model_validate_json(Path(f).read_text(encoding="utf-8"))
+        job = Path(__file__).resolve().parent.parent / "outputs" / sb.job_id
+        t = character_scenes(sb, job, a.frames, chain=a.chain)
+        sb.timings_s.update(t)
+        (job / "storyboard.json").write_text(sb.model_dump_json(indent=2), encoding="utf-8")
+        print(sb.job_id, json.dumps(t))

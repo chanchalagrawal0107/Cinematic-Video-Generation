@@ -12,5 +12,6 @@ requests
 pyyaml
 python-dotenv
 pillow
+sentencepiece            # SigLIP tokenizer (transformers 5 won't load it without)
 jupyterlab
 # pulled in by chatterbox-tts (pinned there): transformers, gradio, pydantic, diffusers, librosa
