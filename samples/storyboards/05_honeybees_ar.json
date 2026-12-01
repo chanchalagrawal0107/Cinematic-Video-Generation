@@ -1,0 +1,1464 @@
+{
+  "job_id": "05_honeybees_ar",
+  "language": "ar",
+  "style": "cinematic realism",
+  "aspect_ratio": "16:9",
+  "source_text": "في صباح ربيعي مشرق، تخرج النحلة العاملة من خليتها الخشبية الموضوعة على أطراف بستان واسع من أشجار البرتقال. تطير النحلة مسافات طويلة بحثاً عن الأزهار، مستعينة بأشعة الشمس لتحديد اتجاهها، وتستطيع أن تقطع في رحلتها الواحدة عدة كيلومترات قبل أن تعود إلى الخلية.\n\nعندما تجد النحلة زهرة مناسبة، تغرس خرطومها الطويل في قلب الزهرة لتمتص الرحيق الحلو، وفي الوقت نفسه تلتصق حبوب اللقاح الصفراء بشعيرات جسمها الدقيقة. وحين تنتقل إلى زهرة أخرى، تنقل معها جزءاً من حبوب اللقاح، فتساعد بذلك على تلقيح الأزهار وتكوين الثمار. ولهذا يعتمد كثير من المزارعين على النحل لزيادة إنتاج محاصيلهم من الفواكه والخضروات.\n\nتعود النحلة إلى الخلية محملة بالرحيق، وهناك تؤدي حركات راقصة خاصة تخبر بها أخواتها العاملات عن مكان الأزهار وبعدها عن الخلية. فإذا رقصت رقصة دائرية دلّ ذلك على أن الأزهار قريبة، وإذا رقصت رقصة اهتزازية على شكل الرقم ثمانية دلّ ذلك على أن الأزهار بعيدة، ويشير اتجاه الرقصة إلى اتجاه الأزهار بالنسبة إلى الشمس.\n\nداخل الخلية، تتسلم نحلات أخريات الرحيق وتضعه في خلايا شمعية سداسية الشكل صنعتها من الشمع الذي تفرزه أجسامها. ثم تحرك النحلات أجنحتها بسرعة كبيرة لتبخير الماء الزائد من الرحيق، فيتحول تدريجياً إلى عسل كثيف. وعندما ينضج العسل، تغلق النحلات الخلايا بطبقة رقيقة من الشمع لحفظه حتى فصل الشتاء.\n\nوفي مركز الخلية تعيش الملكة، وهي النحلة الوحيدة التي تضع البيض، وقد تضع أكثر من ألفي بيضة في اليوم الواحد خلال فصل الربيع. وتعتني النحلات العاملات بالملكة وباليرقات الصغيرة، فتطعمها وتنظف الخلية وتحرس مدخلها من الدخلاء.\n\nإن مجتمع النحل مثال رائع على التعاون والتنظيم، فكل نحلة تؤدي دورها بدقة من أجل بقاء الخلية كلها. ويحصل الإنسان من هذا العمل الجماعي على العسل والشمع، والأهم من ذلك على تلقيح النباتات التي يعتمد عليها جزء كبير من غذائنا. ولذلك فإن حماية النحل والمحافظة على الأزهار والبيئة النظيفة مسؤولية مشتركة بيننا جميعاً.\n",
+  "analysis": {
+    "summary": "The text describes the life cycle and behavior of bees, focusing on their role in pollination and honey production. It explains how worker bees collect nectar, return to the hive, communicate the location of flowers through dance, store nectar as honey, and the role of the queen bee in reproduction. It concludes with the importance of bees to human agriculture and the need for environmental protection.",
+    "language_register": "MSA",
+    "content_type": "educational",
+    "main_subject": "Bees and their role in pollination and honey production",
+    "time_of_day": "Morning",
+    "period": "Present day",
+    "locations": [
+      "Wooden hive at the edge of an orange grove",
+      "Orange flowers",
+      "Inside the hive"
+    ],
+    "environment": "Spring morning, sunny, with orange grove and flowers",
+    "characters": [
+      {
+        "id": "worker_bee",
+        "name_original": "نحلة عاملة",
+        "role": "Worker bee",
+        "bible": "A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body."
+      },
+      {
+        "id": "queen_bee",
+        "name_original": "الملكة",
+        "role": "Queen bee",
+        "bible": "A large, dark bee with a long abdomen, black and yellow striped body. Has a smooth, shiny appearance and is the only bee that lays eggs."
+      },
+      {
+        "id": "worker_bees",
+        "name_original": "نحلات أخريات",
+        "role": "Worker bees",
+        "bible": "Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies."
+      }
+    ],
+    "objects": [
+      "Wooden hive",
+      "Orange grove",
+      "Orange flowers",
+      "Honeycomb cells",
+      "Honey",
+      "Pollen",
+      "Queen bee's eggs"
+    ],
+    "actions": [
+      "Worker bee exits wooden hive",
+      "Worker bee flies long distances to find flowers",
+      "Worker bee uses sunlight to determine direction",
+      "Worker bee lands on a flower and inserts proboscis to collect nectar",
+      "Worker bee carries pollen on its body",
+      "Worker bee transfers pollen to another flower",
+      "Worker bee returns to hive with nectar",
+      "Worker bee performs a dance to communicate flower location",
+      "Worker bee dances in a circular motion to indicate flowers are close",
+      "Worker bee dances in an eight-shaped motion to indicate flowers are far",
+      "Worker bee transfers nectar to other bees",
+      "Worker bee stores nectar in hexagonal wax cells",
+      "Worker bee shakes wings to evaporate excess water from nectar",
+      "Worker bee seals honeycomb cells with a thin layer of wax",
+      "Queen bee lays eggs in the hive",
+      "Worker bees feed and care for the queen and larvae",
+      "Worker bees clean and protect the hive"
+    ],
+    "lighting": "Bright spring sunlight",
+    "mood": "Educational, informative, respectful",
+    "visual_style": "Naturalistic, with focus on bees and their environment",
+    "key_concepts": [
+      "Bees collect nectar from flowers",
+      "Bees use dance to communicate flower location",
+      "Bees produce honey from nectar",
+      "Bees pollinate flowers",
+      "Bees have a social structure with a queen and worker bees",
+      "Bees are important for agriculture and the environment"
+    ],
+    "cultural_notes": "The text reflects a general understanding of bee behavior and their ecological role, common in educational contexts.",
+    "speculative_notes": "The text does not specify exact colors of the hive or flowers, but based on the context of an orange grove, it is reasonable to assume the flowers are orange. The hive is described as wooden, but the exact design or style of the hive is unspecified."
+  },
+  "characters": [
+    {
+      "id": "worker_bee",
+      "name_original": "نحلة عاملة",
+      "role": "Worker bee",
+      "bible": "A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body.",
+      "seed": 893719001,
+      "reference_image": null
+    },
+    {
+      "id": "queen_bee",
+      "name_original": "الملكة",
+      "role": "Queen bee",
+      "bible": "A large, dark bee with a long abdomen, black and yellow striped body. Has a smooth, shiny appearance and is the only bee that lays eggs.",
+      "seed": 1069245124,
+      "reference_image": null
+    },
+    {
+      "id": "worker_bees",
+      "name_original": "نحلات أخريات",
+      "role": "Worker bees",
+      "bible": "Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies.",
+      "seed": 1681186922,
+      "reference_image": null
+    }
+  ],
+  "scenes": [
+    {
+      "clause_ids": [
+        0
+      ],
+      "description": "Silent opening shot: Wide aerial view of a sun-drenched spring morning in an orange grove, golden light filtering through the trees, a wooden hive at the edge of the grove, the air filled with the scent of blossoms and the hum of life, cinematic realism.",
+      "prompt": "Wide aerial view of a sun-drenched spring morning in an orange grove, golden light filtering through the trees, a wooden hive at the edge of the grove, the air filled with the scent of blossoms and the hum of life, cinematic realism.",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [],
+      "camera_angle": "aerial",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "fade",
+      "search_queries": [
+        "orange grove spring morning",
+        "wooden hive in orange grove",
+        "sunny spring morning with flowers"
+      ],
+      "required_assets": [],
+      "id": "S01",
+      "source_text": "في صباح ربيعي مشرق،",
+      "narration": "في صباح ربيعي مشرق،",
+      "subtitle": "في صباح ربيعي مشرق،",
+      "duration_s": 5.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        1
+      ],
+      "description": "Scene 1: Close-up of a worker bee exiting a wooden hive at the edge of an orange grove, sunlight glinting on its body, the hive surrounded by orange trees in full bloom.",
+      "prompt": "Close-up of a worker bee exiting a wooden hive at the edge of an orange grove, sunlight glinting on its body, the hive surrounded by orange trees in full bloom, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee exits wooden hive"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "worker bee exiting hive",
+        "orange grove with flowers",
+        "bee in spring morning"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S02",
+      "source_text": "تخرج النحلة العاملة من خليتها الخشبية الموضوعة على أطراف بستان واسع من أشجار البرتقال.",
+      "narration": "تخرج النحلة العاملة من خليتها الخشبية الموضوعة على أطراف بستان واسع من أشجار البرتقال.",
+      "subtitle": "تخرج النحلة العاملة من خليتها الخشبية الموضوعة على أطراف بستان واسع من أشجار البرتقال.",
+      "duration_s": 11.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        2
+      ],
+      "description": "Scene 2: Tracking shot of the worker bee flying through the orange grove, sunlight casting long shadows, the bee navigating through a sea of blossoms.",
+      "prompt": "Tracking shot of the worker bee flying through the orange grove, sunlight casting long shadows, the bee navigating through a sea of blossoms, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee flies long distances to find flowers"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "tracking",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee flying through orange grove",
+        "spring morning with blossoms",
+        "worker bee in orange grove"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S03",
+      "source_text": "تطير النحلة مسافات طويلة بحثاً عن الأزهار،",
+      "narration": "تطير النحلة مسافات طويلة بحثاً عن الأزهار،",
+      "subtitle": "تطير النحلة مسافات طويلة بحثاً عن الأزهار،",
+      "duration_s": 5.9,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        3
+      ],
+      "description": "Scene 3: Close-up of the worker bee using sunlight to determine its direction, wings catching the light, the bee navigating through the orange grove.",
+      "prompt": "Close-up of the worker bee using sunlight to determine its direction, wings catching the light, the bee navigating through the orange grove, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee uses sunlight to determine direction"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee using sunlight to navigate",
+        "worker bee in orange grove",
+        "bee flying through blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S04",
+      "source_text": "مستعينة بأشعة الشمس لتحديد اتجاهها،",
+      "narration": "مستعينة بأشعة الشمس لتحديد اتجاهها،",
+      "subtitle": "مستعينة بأشعة الشمس لتحديد اتجاهها،",
+      "duration_s": 5.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        4
+      ],
+      "description": "Scene 4: Wide shot of the worker bee returning to the hive, carrying pollen on its body, the hive surrounded by orange trees in full bloom.",
+      "prompt": "Wide shot of the worker bee returning to the hive, carrying pollen on its body, the hive surrounded by orange trees in full bloom, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee can travel several kilometers before returning to the hive"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee returning to hive",
+        "worker bee carrying pollen",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S05",
+      "source_text": "وتستطيع أن تقطع في رحلتها الواحدة عدة كيلومترات قبل أن تعود إلى الخلية.",
+      "narration": "وتستطيع أن تقطع في رحلتها الواحدة عدة كيلومترات قبل أن تعود إلى الخلية.",
+      "subtitle": "وتستطيع أن تقطع في رحلتها الواحدة عدة كيلومترات قبل أن تعود إلى الخلية.",
+      "duration_s": 10.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        5
+      ],
+      "description": "Scene 5: Close-up of the worker bee landing on a flower, inserting its long proboscis to collect nectar, the flower surrounded by golden light.",
+      "prompt": "Close-up of the worker bee landing on a flower, inserting its long proboscis to collect nectar, the flower surrounded by golden light, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee finds a suitable flower"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee landing on flower",
+        "worker bee collecting nectar",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S06",
+      "source_text": "عندما تجد النحلة زهرة مناسبة،",
+      "narration": "عندما تجد النحلة زهرة مناسبة،",
+      "subtitle": "عندما تجد النحلة زهرة مناسبة،",
+      "duration_s": 5.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        6
+      ],
+      "description": "Scene 6: Close-up of the worker bee inserting its proboscis into the flower, collecting nectar, pollen sticking to its body, the flower glowing in the sunlight.",
+      "prompt": "Close-up of the worker bee inserting its proboscis into the flower, collecting nectar, pollen sticking to its body, the flower glowing in the sunlight, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee inserts proboscis to collect nectar",
+        "Worker bee carries pollen on its body"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee collecting nectar",
+        "worker bee carrying pollen",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S07",
+      "source_text": "تغرس خرطومها الطويل في قلب الزهرة لتمتص الرحيق الحلو،",
+      "narration": "تغرس خرطومها الطويل في قلب الزهرة لتمتص الرحيق الحلو،",
+      "subtitle": "تغرس خرطومها الطويل في قلب الزهرة لتمتص الرحيق الحلو،",
+      "duration_s": 7.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        7
+      ],
+      "description": "Scene 7: Wide shot of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms.",
+      "prompt": "Wide shot of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee returns to hive with nectar"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee returning to hive with nectar",
+        "worker bee carrying nectar",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S08",
+      "source_text": "وفي الوقت نفسه تلتصق حبوب اللقاح الصفراء بشعيرات جسمها الدقيقة.",
+      "narration": "وفي الوقت نفسه تلتصق حبوب اللقاح الصفراء بشعيرات جسمها الدقيقة.",
+      "subtitle": "وفي الوقت نفسه تلتصق حبوب اللقاح الصفراء بشعيرات جسمها الدقيقة.",
+      "duration_s": 8.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        8
+      ],
+      "description": "Scene 8: Close-up of the worker bee transferring pollen to another flower, the pollen sticking to its body, the flower glowing in the sunlight.",
+      "prompt": "Close-up of the worker bee transferring pollen to another flower, the pollen sticking to its body, the flower glowing in the sunlight, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee transfers pollen to another flower"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee transferring pollen",
+        "worker bee carrying pollen",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S09",
+      "source_text": "وحين تنتقل إلى زهرة أخرى،",
+      "narration": "وحين تنتقل إلى زهرة أخرى،",
+      "subtitle": "وحين تنتقل إلى زهرة أخرى،",
+      "duration_s": 5.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        9
+      ],
+      "description": "Scene 9: Wide shot of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms.",
+      "prompt": "Wide shot of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee transfers pollen to another flower"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee returning to hive with nectar",
+        "worker bee carrying nectar",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S10",
+      "source_text": "تنقل معها جزءاً من حبوب اللقاح،",
+      "narration": "تنقل معها جزءاً من حبوب اللقاح،",
+      "subtitle": "تنقل معها جزءاً من حبوب اللقاح،",
+      "duration_s": 5.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        10
+      ],
+      "description": "Scene 10: Wide shot of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms.",
+      "prompt": "Wide shot of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee transfers pollen to another flower"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee returning to hive with nectar",
+        "worker bee carrying nectar",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S11",
+      "source_text": "فتساعد بذلك على تلقيح الأزهار وتكوين الثمار.",
+      "narration": "فتساعد بذلك على تلقيح الأزهار وتكوين الثمار.",
+      "subtitle": "فتساعد بذلك على تلقيح الأزهار وتكوين الثمار.",
+      "duration_s": 5.9,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        11
+      ],
+      "description": "Scene 11: Wide shot of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms.",
+      "prompt": "Wide shot of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee transfers pollen to another flower"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee returning to hive with nectar",
+        "worker bee carrying nectar",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S12",
+      "source_text": "ولهذا يعتمد كثير من المزارعين على النحل لزيادة إنتاج محاصيلهم من الفواكه والخضروات.",
+      "narration": "ولهذا يعتمد كثير من المزارعين على النحل لزيادة إنتاج محاصيلهم من الفواكه والخضروات.",
+      "subtitle": "ولهذا يعتمد كثير من المزارعين على النحل لزيادة إنتاج محاصيلهم من الفواكه والخضروات.",
+      "duration_s": 10.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        12
+      ],
+      "description": "Scene 12: Close-up of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms.",
+      "prompt": "Close-up of the worker bee returning to the hive, carrying nectar, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee returns to hive with nectar"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee returning to hive with nectar",
+        "worker bee carrying nectar",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S13",
+      "source_text": "تعود النحلة إلى الخلية محملة بالرحيق،",
+      "narration": "تعود النحلة إلى الخلية محملة بالرحيق،",
+      "subtitle": "تعود النحلة إلى الخلية محملة بالرحيق،",
+      "duration_s": 5.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        13
+      ],
+      "description": "Scene 13: Wide shot of the worker bee performing a dance to communicate the location of flowers, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms.",
+      "prompt": "Wide shot of the worker bee performing a dance to communicate the location of flowers, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee performs a dance to communicate flower location"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "cut",
+      "search_queries": [
+        "bee performing dance to communicate flowers",
+        "worker bee in orange grove",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S14",
+      "source_text": "وهناك تؤدي حركات راقصة خاصة تخبر بها أخواتها العاملات عن مكان الأزهار وبعدها عن الخلية.",
+      "narration": "وهناك تؤدي حركات راقصة خاصة تخبر بها أخواتها العاملات عن مكان الأزهار وبعدها عن الخلية.",
+      "subtitle": "وهناك تؤدي حركات راقصة خاصة تخبر بها أخواتها العاملات عن مكان الأزهار وبعدها عن الخلية.",
+      "duration_s": 11.9,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        14
+      ],
+      "description": "Scene 14: Close-up of the worker bee dancing in a circular motion to indicate that the flowers are close, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms.",
+      "prompt": "Close-up of the worker bee dancing in a circular motion to indicate that the flowers are close, the hive surrounded by orange trees in full bloom, the air filled with the scent of blossoms, bright spring sunlight, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee dances in a circular motion to indicate flowers are close"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "fade",
+      "search_queries": [
+        "bee dancing to indicate flowers are close",
+        "worker bee in orange grove",
+        "orange grove with blossoms"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S15",
+      "source_text": "فإذا رقصت رقصة دائرية دلّ ذلك على أن الأزهار قريبة،",
+      "narration": "فإذا رقصت رقصة دائرية دلّ ذلك على أن الأزهار قريبة،",
+      "subtitle": "فإذا رقصت رقصة دائرية دلّ ذلك على أن الأزهار قريبة،",
+      "duration_s": 8.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [],
+      "description": "Silent closing shot: Wide aerial view of the orange grove at sunset, the hive glowing in the golden light, the air filled with the scent of blossoms and the hum of life, cinematic realism.",
+      "prompt": "Wide aerial view of the orange grove at sunset, the hive glowing in the golden light, the air filled with the scent of blossoms and the hum of life, cinematic realism.",
+      "negative_prompt": "Modern objects, cars, plastic, artificial lighting",
+      "characters": [],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [],
+      "camera_angle": "aerial",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "calm and alive",
+      "transition": "fade",
+      "search_queries": [
+        "orange grove at sunset",
+        "hive in golden light",
+        "bee in orange grove"
+      ],
+      "required_assets": [],
+      "id": "S16",
+      "source_text": "",
+      "narration": "",
+      "subtitle": "",
+      "duration_s": 3.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        15
+      ],
+      "description": "Silent opening shot: Wide aerial view of an orange grove at sunrise, golden light filtering through the trees, the hive at the edge of the grove glowing faintly, the air filled with the scent of blossoms and the hum of life, cinematic realism.",
+      "prompt": "Wide aerial view of an orange grove at sunrise, golden light filtering through the trees, the hive at the edge of the grove glowing faintly, the air filled with the scent of blossoms and the hum of life, cinematic realism.",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny",
+      "actions": [],
+      "camera_angle": "aerial",
+      "camera_movement": "static",
+      "lighting": "golden light",
+      "atmosphere": "calm and vibrant",
+      "transition": "fade",
+      "search_queries": [
+        "orange grove at sunrise",
+        "bees in orange grove",
+        "hive in orange grove"
+      ],
+      "required_assets": [],
+      "id": "S17",
+      "source_text": "وإذا رقصت رقصة اهتزازية على شكل الرقم ثمانية دلّ ذلك على أن الأزهار بعيدة،",
+      "narration": "وإذا رقصت رقصة اهتزازية على شكل الرقم ثمانية دلّ ذلك على أن الأزهار بعيدة،",
+      "subtitle": "وإذا رقصت رقصة اهتزازية على شكل الرقم ثمانية دلّ ذلك على أن الأزهار بعيدة،",
+      "duration_s": 11.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        16
+      ],
+      "description": "Medium shot of a worker bee flying through the orange grove, wings beating rapidly, sunlight casting shadows on its body, the bee using the sun to determine the direction of the flowers.",
+      "prompt": "Medium shot of a worker bee flying through the orange grove, wings beating rapidly, sunlight casting shadows on its body, the bee using the sun to determine the direction of the flowers, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange grove",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Worker bee uses sunlight to determine direction"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "tracking",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "worker bee flying through orange grove",
+        "bee using sun to find flowers",
+        "bee navigation in orange grove"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S18",
+      "source_text": "ويشير اتجاه الرقصة إلى اتجاه الأزهار بالنسبة إلى الشمس.",
+      "narration": "ويشير اتجاه الرقصة إلى اتجاه الأزهار بالنسبة إلى الشمس.",
+      "subtitle": "ويشير اتجاه الرقصة إلى اتجاه الأزهار بالنسبة إلى الشمس.",
+      "duration_s": 7.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        17
+      ],
+      "description": "Close-up of worker bees inside the hive, transferring nectar to hexagonal wax cells, the cells shaped by the bees' secretions, the hive filled with the scent of beeswax.",
+      "prompt": "Close-up of worker bees inside the hive, transferring nectar to hexagonal wax cells, the cells shaped by the bees' secretions, the hive filled with the scent of beeswax, cinematic realism. Worker bees: Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bees"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Worker bees transfer nectar to hexagonal wax cells"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "worker bees transferring nectar to wax cells",
+        "beeswax cells in hive",
+        "bees shaping honeycomb"
+      ],
+      "required_assets": [
+        "worker_bees"
+      ],
+      "id": "S19",
+      "source_text": "داخل الخلية، تتسلم نحلات أخريات الرحيق وتضعه في خلايا شمعية سداسية الشكل صنعتها من الشمع الذي تفرزه أجسامها.",
+      "narration": "داخل الخلية، تتسلم نحلات أخريات الرحيق وتضعه في خلايا شمعية سداسية الشكل صنعتها من الشمع الذي تفرزه أجسامها.",
+      "subtitle": "داخل الخلية، تتسلم نحلات أخريات الرحيق وتضعه في خلايا شمعية سداسية الشكل صنعتها من الشمع الذي تفرزه أجسامها.",
+      "duration_s": 14.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        18
+      ],
+      "description": "Slow dolly-in on a worker bee shaking its wings rapidly, the motion creating a gentle breeze, the bee evaporating excess water from the nectar.",
+      "prompt": "Slow dolly-in on a worker bee shaking its wings rapidly, the motion creating a gentle breeze, the bee evaporating excess water from the nectar, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Worker bee shakes wings to evaporate excess water from nectar"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "slow dolly in",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "worker bee shaking wings to evaporate nectar",
+        "bees evaporating water from nectar",
+        "honey evaporation process"
+      ],
+      "required_assets": [
+        "worker_bee"
+      ],
+      "id": "S20",
+      "source_text": "ثم تحرك النحلات أجنحتها بسرعة كبيرة لتبخير الماء الزائد من الرحيق،",
+      "narration": "ثم تحرك النحلات أجنحتها بسرعة كبيرة لتبخير الماء الزائد من الرحيق،",
+      "subtitle": "ثم تحرك النحلات أجنحتها بسرعة كبيرة لتبخير الماء الزائد من الرحيق،",
+      "duration_s": 8.9,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        19
+      ],
+      "description": "Wide shot of the hive as the nectar slowly thickens into honey, the wax cells glistening in the sunlight, the hive alive with activity.",
+      "prompt": "Wide shot of the hive as the nectar slowly thickens into honey, the wax cells glistening in the sunlight, the hive alive with activity, cinematic realism. Worker bees: Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bees"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Nectar thickens into honey"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "nectar turning into honey in hive",
+        "honey thickening process",
+        "beeswax cells glistening"
+      ],
+      "required_assets": [
+        "worker_bees"
+      ],
+      "id": "S21",
+      "source_text": "فيتحول تدريجياً إلى عسل كثيف.",
+      "narration": "فيتحول تدريجياً إلى عسل كثيف.",
+      "subtitle": "فيتحول تدريجياً إلى عسل كثيف.",
+      "duration_s": 5.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        20
+      ],
+      "description": "Close-up of worker bees sealing the honeycomb cells with a thin layer of wax, the cells now filled with thick, golden honey.",
+      "prompt": "Close-up of worker bees sealing the honeycomb cells with a thin layer of wax, the cells now filled with thick, golden honey, cinematic realism. Worker bees: Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bees"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Worker bees seal honeycomb cells with wax"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "worker bees sealing honeycomb cells",
+        "honey sealing process",
+        "beeswax sealing honey"
+      ],
+      "required_assets": [
+        "worker_bees"
+      ],
+      "id": "S22",
+      "source_text": "وعندما ينضج العسل،",
+      "narration": "وعندما ينضج العسل،",
+      "subtitle": "وعندما ينضج العسل،",
+      "duration_s": 5.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        21
+      ],
+      "description": "Medium shot of worker bees sealing the honeycomb cells with a thin layer of wax, the cells now filled with thick, golden honey.",
+      "prompt": "Medium shot of worker bees sealing the honeycomb cells with a thin layer of wax, the cells now filled with thick, golden honey, cinematic realism. Worker bees: Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bees"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Worker bees seal honeycomb cells with wax"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "worker bees sealing honeycomb cells",
+        "honey sealing process",
+        "beeswax sealing honey"
+      ],
+      "required_assets": [
+        "worker_bees"
+      ],
+      "id": "S23",
+      "source_text": "تغلق النحلات الخلايا بطبقة رقيقة من الشمع لحفظه حتى فصل الشتاء.",
+      "narration": "تغلق النحلات الخلايا بطبقة رقيقة من الشمع لحفظه حتى فصل الشتاء.",
+      "subtitle": "تغلق النحلات الخلايا بطبقة رقيقة من الشمع لحفظه حتى فصل الشتاء.",
+      "duration_s": 8.9,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        22
+      ],
+      "description": "Medium shot of the queen bee inside the hive, her body glistening with a smooth, shiny appearance, the hive alive with the sound of wings.",
+      "prompt": "Medium shot of the queen bee inside the hive, her body glistening with a smooth, shiny appearance, the hive alive with the sound of wings, cinematic realism. Queen bee: A large, dark bee with a long abdomen, black and yellow striped body. Has a smooth, shiny appearance and is the only bee that lays eggs..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "queen_bee"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Queen bee resides in the hive"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "queen bee inside hive",
+        "beeswax hive with queen",
+        "queen bee in hive"
+      ],
+      "required_assets": [
+        "queen_bee"
+      ],
+      "id": "S24",
+      "source_text": "وفي مركز الخلية تعيش الملكة،",
+      "narration": "وفي مركز الخلية تعيش الملكة،",
+      "subtitle": "وفي مركز الخلية تعيش الملكة،",
+      "duration_s": 5.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        23
+      ],
+      "description": "Close-up of the queen bee laying eggs in the hive, her abdomen moving rhythmically, the eggs dropping into the wax cells.",
+      "prompt": "Close-up of the queen bee laying eggs in the hive, her abdomen moving rhythmically, the eggs dropping into the wax cells, cinematic realism. Queen bee: A large, dark bee with a long abdomen, black and yellow striped body. Has a smooth, shiny appearance and is the only bee that lays eggs..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "queen_bee"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Queen bee lays eggs in the hive"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "queen bee laying eggs",
+        "egg laying process in hive",
+        "beeswax hive with eggs"
+      ],
+      "required_assets": [
+        "queen_bee"
+      ],
+      "id": "S25",
+      "source_text": "وهي النحلة الوحيدة التي تضع البيض،",
+      "narration": "وهي النحلة الوحيدة التي تضع البيض،",
+      "subtitle": "وهي النحلة الوحيدة التي تضع البيض،",
+      "duration_s": 5.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        24
+      ],
+      "description": "Wide shot of worker bees tending to the queen and larvae, feeding them with royal jelly, cleaning the hive, and protecting the entrance from intruders.",
+      "prompt": "Wide shot of worker bees tending to the queen and larvae, feeding them with royal jelly, cleaning the hive, and protecting the entrance from intruders, cinematic realism. Worker bees: Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bees"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Worker bees care for the queen and larvae"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "worker bees caring for queen",
+        "hive maintenance and protection",
+        "bees protecting hive"
+      ],
+      "required_assets": [
+        "worker_bees"
+      ],
+      "id": "S26",
+      "source_text": "وقد تضع أكثر من ألفي بيضة في اليوم الواحد خلال فصل الربيع.",
+      "narration": "وقد تضع أكثر من ألفي بيضة في اليوم الواحد خلال فصل الربيع.",
+      "subtitle": "وقد تضع أكثر من ألفي بيضة في اليوم الواحد خلال فصل الربيع.",
+      "duration_s": 9.6,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        25
+      ],
+      "description": "Close-up of worker bees tending to the queen and larvae, feeding them with royal jelly, cleaning the hive, and protecting the entrance from intruders.",
+      "prompt": "Close-up of worker bees tending to the queen and larvae, feeding them with royal jelly, cleaning the hive, and protecting the entrance from intruders, cinematic realism. Worker bees: Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bees"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Worker bees care for the queen and larvae"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "worker bees caring for queen",
+        "hive maintenance and protection",
+        "bees protecting hive"
+      ],
+      "required_assets": [
+        "worker_bees"
+      ],
+      "id": "S27",
+      "source_text": "وتعتني النحلات العاملات بالملكة وباليرقات الصغيرة،",
+      "narration": "وتعتني النحلات العاملات بالملكة وباليرقات الصغيرة،",
+      "subtitle": "وتعتني النحلات العاملات بالملكة وباليرقات الصغيرة،",
+      "duration_s": 5.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        26
+      ],
+      "description": "Wide shot of worker bees tending to the queen and larvae, feeding them with royal jelly, cleaning the hive, and protecting the entrance from intruders.",
+      "prompt": "Wide shot of worker bees tending to the queen and larvae, feeding them with royal jelly, cleaning the hive, and protecting the entrance from intruders, cinematic realism. Worker bees: Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bees"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Worker bees care for the queen and larvae"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "worker bees caring for queen",
+        "hive maintenance and protection",
+        "bees protecting hive"
+      ],
+      "required_assets": [
+        "worker_bees"
+      ],
+      "id": "S28",
+      "source_text": "فتطعمها وتنظف الخلية وتحرس مدخلها من الدخلاء.",
+      "narration": "فتطعمها وتنظف الخلية وتحرس مدخلها من الدخلاء.",
+      "subtitle": "فتطعمها وتنظف الخلية وتحرس مدخلها من الدخلاء.",
+      "duration_s": 5.9,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        27
+      ],
+      "description": "Silent closing shot: Wide aerial view of the orange grove at sunset, the hive glowing in the golden light, the air filled with the scent of blossoms and the hum of life, cinematic realism.",
+      "prompt": "Wide aerial view of the orange grove at sunset, the hive glowing in the golden light, the air filled with the scent of blossoms and the hum of life, cinematic realism.",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [],
+      "location": "Orange grove",
+      "environment": "Spring evening, golden light",
+      "actions": [],
+      "camera_angle": "aerial",
+      "camera_movement": "static",
+      "lighting": "golden light",
+      "atmosphere": "calm and vibrant",
+      "transition": "fade",
+      "search_queries": [
+        "orange grove at sunset",
+        "hive in orange grove at sunset",
+        "bees in orange grove"
+      ],
+      "required_assets": [],
+      "id": "S29",
+      "source_text": "إن مجتمع النحل مثال رائع على التعاون والتنظيم،",
+      "narration": "إن مجتمع النحل مثال رائع على التعاون والتنظيم،",
+      "subtitle": "إن مجتمع النحل مثال رائع على التعاون والتنظيم،",
+      "duration_s": 6.6,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        28
+      ],
+      "description": "Wide shot of worker bees tending to the queen and larvae, feeding them with royal jelly, cleaning the hive, and protecting the entrance from intruders.",
+      "prompt": "Wide shot of worker bees tending to the queen and larvae, feeding them with royal jelly, cleaning the hive, and protecting the entrance from intruders, cinematic realism. Worker bees: Small, dark bees with black and yellow striped bodies, carrying pollen on their legs. Wear thin layers of pollen on their bodies..",
+      "negative_prompt": "Modern objects, cars, plastic, digital elements",
+      "characters": [
+        "worker_bees"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny",
+      "actions": [
+        "Worker bees care for the queen and larvae"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "bright spring sunlight",
+      "atmosphere": "educational, informative",
+      "transition": "cut",
+      "search_queries": [
+        "worker bees caring for queen",
+        "hive maintenance and protection",
+        "bees protecting hive"
+      ],
+      "required_assets": [
+        "worker_bees"
+      ],
+      "id": "S30",
+      "source_text": "فكل نحلة تؤدي دورها بدقة من أجل بقاء الخلية كلها.",
+      "narration": "فكل نحلة تؤدي دورها بدقة من أجل بقاء الخلية كلها.",
+      "subtitle": "فكل نحلة تؤدي دورها بدقة من أجل بقاء الخلية كلها.",
+      "duration_s": 8.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        29
+      ],
+      "description": "Worker bee exits wooden hive",
+      "prompt": "Close-up of a worker bee emerging from a wooden hive, dark brown body glistening with dew, black and yellow striped abdomen, long legs dusted with pollen, morning light filtering through orange grove, naturalistic and educational, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "plastic objects, cars, modern technology",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Wooden hive at the edge of an orange grove",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee exits wooden hive"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "Bright spring sunlight",
+      "atmosphere": "Educational, informative, respectful",
+      "transition": "cut",
+      "search_queries": [
+        "worker bee exiting hive",
+        "bee collecting nectar",
+        "orange grove morning"
+      ],
+      "required_assets": [
+        "worker_bee",
+        "wooden hive",
+        "orange grove"
+      ],
+      "id": "S31",
+      "source_text": "ويحصل الإنسان من هذا العمل الجماعي على العسل والشمع،",
+      "narration": "ويحصل الإنسان من هذا العمل الجماعي على العسل والشمع،",
+      "subtitle": "ويحصل الإنسان من هذا العمل الجماعي على العسل والشمع،",
+      "duration_s": 7.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        30
+      ],
+      "description": "Worker bee pollinates flowers and returns to hive",
+      "prompt": "Tracking shot of a worker bee flying through orange grove, landing on a flower, inserting proboscis to collect nectar, pollen dusting its legs, bright spring sunlight, naturalistic and educational, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "plastic objects, cars, modern technology",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Orange flowers",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee flies long distances to find flowers",
+        "Worker bee lands on a flower and inserts proboscis to collect nectar",
+        "Worker bee carries pollen on its body",
+        "Worker bee transfers pollen to another flower",
+        "Worker bee returns to hive with nectar"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "tracking",
+      "lighting": "Bright spring sunlight",
+      "atmosphere": "Educational, informative, respectful",
+      "transition": "cut",
+      "search_queries": [
+        "bee pollinating flowers",
+        "worker bee collecting nectar",
+        "orange grove flowers"
+      ],
+      "required_assets": [
+        "worker_bee",
+        "orange flowers",
+        "orange grove"
+      ],
+      "id": "S32",
+      "source_text": "والأهم من ذلك على تلقيح النباتات التي يعتمد عليها جزء كبير من غذائنا.",
+      "narration": "والأهم من ذلك على تلقيح النباتات التي يعتمد عليها جزء كبير من غذائنا.",
+      "subtitle": "والأهم من ذلك على تلقيح النباتات التي يعتمد عليها جزء كبير من غذائنا.",
+      "duration_s": 10.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        31
+      ],
+      "description": "Importance of bees to agriculture and environmental responsibility",
+      "prompt": "Wide shot of a worker bee performing a circular dance inside the hive, dark brown body glowing with sunlight, honeycomb cells visible, bright spring sunlight, naturalistic and educational, cinematic realism. Worker bee: A small, slender bee with dark brown body, black and yellow striped abdomen, long thin legs, and a long proboscis. Wears a thin layer of pollen on its body..",
+      "negative_prompt": "plastic objects, cars, modern technology",
+      "characters": [
+        "worker_bee"
+      ],
+      "location": "Inside the hive",
+      "environment": "Spring morning, sunny, with orange grove and flowers",
+      "actions": [
+        "Worker bee performs a dance to communicate flower location",
+        "Worker bee dances in a circular motion to indicate flowers are close",
+        "Worker bee dances in an eight-shaped motion to indicate flowers are far",
+        "Worker bee transfers nectar to other bees",
+        "Worker bee stores nectar in hexagonal wax cells",
+        "Worker bee shakes wings to evaporate excess water from nectar",
+        "Worker bee seals honeycomb cells with a thin layer of wax",
+        "Queen bee lays eggs in the hive",
+        "Worker bees feed and care for the queen and larvae",
+        "Worker bees clean and protect the hive"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "Bright spring sunlight",
+      "atmosphere": "Educational, informative, respectful",
+      "transition": "fade",
+      "search_queries": [
+        "bee hive dance",
+        "worker bee pollination process",
+        "honey production"
+      ],
+      "required_assets": [
+        "worker_bee",
+        "hive",
+        "honeycomb cells",
+        "orange grove"
+      ],
+      "id": "S33",
+      "source_text": "ولذلك فإن حماية النحل والمحافظة على الأزهار والبيئة النظيفة مسؤولية مشتركة بيننا جميعاً.",
+      "narration": "ولذلك فإن حماية النحل والمحافظة على الأزهار والبيئة النظيفة مسؤولية مشتركة بيننا جميعاً.",
+      "subtitle": "ولذلك فإن حماية النحل والمحافظة على الأزهار والبيئة النظيفة مسؤولية مشتركة بيننا جميعاً.",
+      "duration_s": 10.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    }
+  ],
+  "estimated_duration_s": 246.4,
+  "llm": "qwen3:8b",
+  "timings_s": {
+    "analysis": 87.4,
+    "storyboard": 1586.5
+  }
+}

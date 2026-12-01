@@ -1,0 +1,285 @@
+{
+  "job_id": "03_water_cycle_ar",
+  "language": "ar",
+  "style": "cinematic realism",
+  "aspect_ratio": "16:9",
+  "source_text": "تبدأ دورة الماء عندما تسخن أشعة الشمس مياه البحار والمحيطات، فيتحول جزء من الماء إلى بخار يصعد إلى طبقات الجو العليا. وعندما تنخفض درجة الحرارة، يتكاثف بخار الماء ويتحول إلى قطرات صغيرة تشكل السحب. ثم تسقط المياه على سطح الأرض على شكل أمطار، لتعود من جديد إلى الأنهار والبحار.\n",
+  "analysis": {
+    "summary": "The text explains the water cycle, describing how sunlight heats ocean water, causing it to evaporate into vapor that rises into the upper atmosphere. When temperatures drop, the vapor condenses into small droplets forming clouds, which then release water as rain back to the Earth's surface, returning to rivers and oceans.",
+    "language_register": "MSA",
+    "content_type": "educational",
+    "main_subject": "water cycle",
+    "time_of_day": "unspecified",
+    "period": "unspecified",
+    "locations": [
+      "oceans",
+      "upper atmosphere",
+      "Earth's surface",
+      "rivers"
+    ],
+    "environment": "unspecified",
+    "characters": [],
+    "objects": [
+      "sunlight",
+      "ocean water",
+      "vapor",
+      "clouds",
+      "rain",
+      "rivers"
+    ],
+    "actions": [
+      "sunlight heats ocean water",
+      "water evaporates into vapor",
+      "vapor rises into upper atmosphere",
+      "temperature drops",
+      "vapor condenses into droplets",
+      "droplets form clouds",
+      "water falls as rain",
+      "water returns to rivers and oceans"
+    ],
+    "lighting": "unspecified",
+    "mood": "unspecified",
+    "visual_style": "unspecified",
+    "key_concepts": [
+      "evaporation",
+      "condensation",
+      "precipitation",
+      "collection"
+    ],
+    "cultural_notes": "unspecified",
+    "speculative_notes": "The text implies a natural, Earth-based setting. It may be set in a coastal or oceanic region, but the exact location is unspecified. The time of day is unspecified, though the process described is continuous and not tied to specific hours. The visual style could be scientific or educational, with a focus on natural phenomena."
+  },
+  "characters": [],
+  "scenes": [
+    {
+      "clause_ids": [
+        0
+      ],
+      "description": "Silent opening shot: Wide aerial view of the ocean at sunrise, sunlight warming the surface, waves shimmering under golden light, vast and serene, cinematic realism.",
+      "prompt": "Wide aerial view of the ocean at sunrise, sunlight warming the surface, waves shimmering under golden light, vast and serene, cinematic realism.",
+      "negative_prompt": "plastic objects, cars, modern architecture",
+      "characters": [],
+      "location": "oceans",
+      "environment": "unspecified",
+      "actions": [
+        "sunlight heats ocean water"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "golden light",
+      "atmosphere": "serene",
+      "transition": "fade",
+      "search_queries": [
+        "sunlight warming ocean",
+        "ocean surface at sunrise",
+        "vast ocean sunrise view"
+      ],
+      "required_assets": [],
+      "id": "S01",
+      "source_text": "تبدأ دورة الماء عندما تسخن أشعة الشمس مياه البحار والمحيطات،",
+      "narration": "تبدأ دورة الماء عندما تسخن أشعة الشمس مياه البحار والمحيطات،",
+      "subtitle": "تبدأ دورة الماء عندما تسخن أشعة الشمس مياه البحار والمحيطات،",
+      "duration_s": 8.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        1
+      ],
+      "description": "Medium shot: Close-up of water evaporating into vapor, rising into the upper atmosphere, steam-like clouds forming above the ocean, soft light.",
+      "prompt": "Close-up of water evaporating into vapor, rising into the upper atmosphere, steam-like clouds forming above the ocean, soft light, cinematic realism.",
+      "negative_prompt": "plastic objects, cars, modern architecture",
+      "characters": [],
+      "location": "oceans",
+      "environment": "unspecified",
+      "actions": [
+        "water evaporates into vapor",
+        "vapor rises into upper atmosphere"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "tracking",
+      "lighting": "soft light",
+      "atmosphere": "light and airy",
+      "transition": "cut",
+      "search_queries": [
+        "water evaporating into vapor",
+        "vapor rising from ocean",
+        "clouds forming over ocean"
+      ],
+      "required_assets": [],
+      "id": "S02",
+      "source_text": "فيتحول جزء من الماء إلى بخار يصعد إلى طبقات الجو العليا.",
+      "narration": "فيتحول جزء من الماء إلى بخار يصعد إلى طبقات الجو العليا.",
+      "subtitle": "فيتحول جزء من الماء إلى بخار يصعد إلى طبقات الجو العليا.",
+      "duration_s": 8.9,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        2
+      ],
+      "description": "Wide shot: Cool blue light as temperature drops, vapor begins to condense, forming small droplets in the upper atmosphere.",
+      "prompt": "Wide shot of cool blue light as temperature drops, vapor begins to condense, forming small droplets in the upper atmosphere, cinematic realism.",
+      "negative_prompt": "plastic objects, cars, modern architecture",
+      "characters": [],
+      "location": "upper atmosphere",
+      "environment": "unspecified",
+      "actions": [
+        "temperature drops"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "cool blue light",
+      "atmosphere": "cool and calm",
+      "transition": "dissolve",
+      "search_queries": [
+        "temperature drop in atmosphere",
+        "vapor condensing in clouds",
+        "cool atmosphere lighting"
+      ],
+      "required_assets": [],
+      "id": "S03",
+      "source_text": "وعندما تنخفض درجة الحرارة،",
+      "narration": "وعندما تنخفض درجة الحرارة،",
+      "subtitle": "وعندما تنخفض درجة الحرارة،",
+      "duration_s": 7.5,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        3
+      ],
+      "description": "Close-up: Vapor condenses into droplets, forming clouds, soft light, swirling motion, natural and poetic.",
+      "prompt": "Close-up of vapor condensing into droplets, forming clouds, soft light, swirling motion, natural and poetic, cinematic realism.",
+      "negative_prompt": "plastic objects, cars, modern architecture",
+      "characters": [],
+      "location": "upper atmosphere",
+      "environment": "unspecified",
+      "actions": [
+        "vapor condenses into droplets",
+        "droplets form clouds"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "orbit",
+      "lighting": "soft light",
+      "atmosphere": "natural and poetic",
+      "transition": "cut",
+      "search_queries": [
+        "vapor condensing into clouds",
+        "cloud formation process",
+        "droplets forming clouds"
+      ],
+      "required_assets": [],
+      "id": "S04",
+      "source_text": "يتكاثف بخار الماء ويتحول إلى قطرات صغيرة تشكل السحب.",
+      "narration": "يتكاثف بخار الماء ويتحول إلى قطرات صغيرة تشكل السحب.",
+      "subtitle": "يتكاثف بخار الماء ويتحول إلى قطرات صغيرة تشكل السحب.",
+      "duration_s": 7.5,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        4
+      ],
+      "description": "Wide shot: Rain falls from the clouds, water droplets falling down, soft light, natural and dynamic.",
+      "prompt": "Wide shot of rain falling from the clouds, water droplets falling down, soft light, natural and dynamic, cinematic realism.",
+      "negative_prompt": "plastic objects, cars, modern architecture",
+      "characters": [],
+      "location": "Earth's surface",
+      "environment": "unspecified",
+      "actions": [
+        "water falls as rain"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "soft light",
+      "atmosphere": "natural and dynamic",
+      "transition": "dissolve",
+      "search_queries": [
+        "rain falling from clouds",
+        "water droplets falling",
+        "cloud to rain transition"
+      ],
+      "required_assets": [],
+      "id": "S05",
+      "source_text": "ثم تسقط المياه على سطح الأرض على شكل أمطار،",
+      "narration": "ثم تسقط المياه على سطح الأرض على شكل أمطار،",
+      "subtitle": "ثم تسقط المياه على سطح الأرض على شكل أمطار،",
+      "duration_s": 7.5,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        5
+      ],
+      "description": "Silent closing shot: Water flows into rivers, returning to the ocean, soft light, natural and cyclical.",
+      "prompt": "Silent closing shot: Water flows into rivers, returning to the ocean, soft light, natural and cyclical, cinematic realism.",
+      "negative_prompt": "plastic objects, cars, modern architecture",
+      "characters": [],
+      "location": "rivers",
+      "environment": "unspecified",
+      "actions": [
+        "water returns to rivers and oceans"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "soft light",
+      "atmosphere": "natural and cyclical",
+      "transition": "fade",
+      "search_queries": [
+        "water returning to rivers",
+        "cycle of water flow",
+        "rivers leading to ocean"
+      ],
+      "required_assets": [],
+      "id": "S06",
+      "source_text": "لتعود من جديد إلى الأنهار والبحار.",
+      "narration": "لتعود من جديد إلى الأنهار والبحار.",
+      "subtitle": "لتعود من جديد إلى الأنهار والبحار.",
+      "duration_s": 7.5,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    }
+  ],
+  "estimated_duration_s": 47.0,
+  "llm": "qwen3:8b",
+  "timings_s": {
+    "analysis": 42.2,
+    "storyboard": 181.9
+  }
+}

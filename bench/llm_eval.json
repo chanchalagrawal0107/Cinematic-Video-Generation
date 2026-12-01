@@ -1,0 +1,109 @@
+{
+  "qwen3:8b": {
+    "01_fisherman_ar": {
+      "recall": 1.0,
+      "missed": [],
+      "scenes": 6,
+      "est_duration_s": 46.1,
+      "timings_s": {
+        "analysis": 51.8,
+        "storyboard": 109.4
+      },
+      "bible_in_every_character_prompt": true,
+      "distinct_camera_angles": 3,
+      "narration_verbatim": true
+    },
+    "02_souk_ar": {
+      "recall": 1.0,
+      "missed": [],
+      "scenes": 6,
+      "est_duration_s": 41.5,
+      "timings_s": {
+        "analysis": 44.4,
+        "storyboard": 107.0
+      },
+      "bible_in_every_character_prompt": true,
+      "distinct_camera_angles": 4,
+      "narration_verbatim": true
+    },
+    "03_water_cycle_ar": {
+      "recall": 0.875,
+      "missed": [
+        "cloud formation"
+      ],
+      "scenes": 6,
+      "est_duration_s": 47.0,
+      "timings_s": {
+        "analysis": 42.2,
+        "storyboard": 181.9
+      },
+      "concept_order": true,
+      "concept_first_scene": {
+        "evaporat|vapou?r": 1,
+        "condens|droplet": 2,
+        "rain": 4,
+        "river|return": 5
+      },
+      "bible_in_every_character_prompt": true,
+      "distinct_camera_angles": 3,
+      "narration_verbatim": true
+    },
+    "04_explorer_en": {
+      "recall": 1.0,
+      "missed": [],
+      "scenes": 4,
+      "est_duration_s": 30.0,
+      "timings_s": {
+        "analysis": 40.2,
+        "storyboard": 145.2
+      },
+      "bible_in_every_character_prompt": true,
+      "distinct_camera_angles": 4,
+      "narration_verbatim": true
+    },
+    "05_honeybees_ar": {
+      "recall": 1.0,
+      "missed": [],
+      "scenes": 33,
+      "est_duration_s": 246.4,
+      "timings_s": {
+        "analysis": 87.4,
+        "storyboard": 1586.5
+      },
+      "concept_order": true,
+      "concept_first_scene": {
+        "nectar": 5,
+        "dance": 13,
+        "wax|honeycomb|hexagon": 18,
+        "queen": 23
+      },
+      "bible_in_every_character_prompt": true,
+      "distinct_camera_angles": 4,
+      "narration_verbatim": true
+    },
+    "06_character_en": {
+      "recall": 1.0,
+      "missed": [],
+      "scenes": 4,
+      "est_duration_s": 26.5,
+      "timings_s": {
+        "analysis": 52.7,
+        "storyboard": 124.7
+      },
+      "bible_in_every_character_prompt": true,
+      "distinct_camera_angles": 3,
+      "narration_verbatim": true
+    }
+  },
+  "hf.co/bartowski/ALLaM-AI_ALLaM-7B-Instruct-preview-GGUF:Q4_K_M": {
+    "01_fisherman_ar": {
+      "error": "Analysis invalid after 3 tries: wrote every analysis field in Arabic despite the English-output rule",
+      "seconds": 300
+    },
+    "02_souk_ar": {
+      "error": "Aborted after 16 min: runaway generation; output overflowed the 4096-token context and llama.cpp kept context-shifting (no valid JSON)",
+      "seconds": 960
+    },
+    "_note": "Run stopped after 2 samples (2026-11-30 22:59): both structural failure modes were conclusive; remaining samples not attempted."
+  }
+}

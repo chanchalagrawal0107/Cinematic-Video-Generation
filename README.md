@@ -230,11 +230,11 @@ grids-ai-cinematic-engine/
 4. `notebooks/01_llm_arabic_eval.ipynb`: score each sample against the PDF's expected elements. For example, the fisherman sample must yield dawn, fisherman, coastal village, nets, wooden boat, golden sunrise, calm. Report recall % per sample, compare Qwen3-8B vs one alternative on the same inputs, and record timing.
 
 **✅ Checkpoint C2 — Storyboards**
-- [ ] All six samples produce valid storyboard JSON
-- [ ] The Sample 01 analysis contains **all 9 expected elements** from PDF §3.1
-- [ ] The Sample 02 output has `speculative_notes` filled in
-- [ ] The Sample 03 scenes follow evaporation → condensation → clouds → rain → return to rivers, in order
-- [ ] Commit `checkpoint: C2 storyboard`
+- [x] All six samples produce valid storyboard JSON
+- [x] The Sample 01 analysis contains **all 9 expected elements** from PDF §3.1
+- [x] The Sample 02 output has `speculative_notes` filled in
+- [x] The Sample 03 scenes follow evaporation → condensation → clouds → rain → return to rivers, in order
+- [ ] Commit `checkpoint: C2 storyboard` (user)
 **Fallback:** if Qwen3-8B JSON fails more than 20% of the time, use the Ollama `format` schema with a smaller per-call scope (one scene per call). If the Arabic analysis is poor, try ALLaM-7B or Qwen3-14B Q3 (slow, offloaded) for analysis only.
 
 ---
@@ -472,6 +472,16 @@ uvicorn api:app --port 8000                                    # API → http://
 | 2026-11-30 | **LLM: `qwen3:8b`** (Q4_K_M, `think:false`) | Fluent Arabic, 12.6 tok/s; ALLaM-7B compared in Phase 2 | 1 |
 | 2026-11-30 | Never send Arabic through shell `curl`; call Ollama/ComfyUI from Python | Git Bash on Windows mangled the UTF-8 Arabic in `curl -d` | 1 |
 | 2026-11-30 | Claude doesn't commit; the user commits each checkpoint | User instruction (rule 9 updated) | — |
+| 2026-11-30 | **Storyboard design: the LLM never writes narration.** Code splits the text into clauses; the LLM groups clause ids into scenes; a validator enforces that every clause is used once, in order, and retries with the error fed back | Guarantees narration and subtitles are the original Arabic verbatim, so no meaning is lost in paraphrase (PDF §7.1 "original Arabic meaning must be preserved") | 2 |
+| 2026-11-30 | Silent shots (no narration) are allowed only as the first or last scene | Establishing/closing shots are normal film grammar; a silent shot mid-narration breaks the voiceover | 2 |
+| 2026-11-30 | Character appearance is appended by **code** (`role: bible`) to every prompt where the character appears; the LLM refers to characters by role only | Identical description text in every prompt is the cheapest consistency lever; LLM paraphrasing drifted | 2 |
+| 2026-11-30 | Scene durations are estimated from measured Piper speech rates (AR 1.33, EN 2.96 words/s) and stretched to `target_s`; Phase 5 replaces them with real TTS lengths | Sample 04 has only ~12 s of narration, but the PDF expects ~30 s | 2 |
+| 2026-11-30 | Added `bench/eval_llm.py`: field-level element recall per sample, plus verbatim, order and bible checks; the notebook reads its output | Reproducible Arabic evaluation (PDF §10.2: "actual Arabic text, not benchmarks") | 2 |
+| 2026-11-30 | System-prompt examples must **never** come from the test samples (now baker / lantern / goats) | Examples like "fisherman, nets, wooden boat" leaked into outputs (e.g. Sample 06 got id `fisherman`) and would inflate scores that the unseen live-demo text can't match | 2 |
+| 2026-11-30 | Validators added: analysis values must be English (no Arabic script outside `name_original`); at least 75% of the target narrated scenes; character references resolved by id, role or name in code | Qwen3 once wrote the whole Sample 02 analysis in Arabic; a strict scene count cost 3 retries (~8 min); scenes said "Salem" while the id was different, so the bible was skipped | 2 |
+| 2026-11-30 | Scene count comes from screen time (`words ÷ measured speech rate`, or the target duration) at about 6 s per scene, not from word count | English is read about 2× faster than Arabic, so word-based counts gave 2.4 s English scenes | 2 |
+| 2026-11-30 | Ollama `num_ctx` 6144 (not 8192) + one retry on HTTP 500 | 8192 put qwen3:8b at 6.6 GB (37% CPU) and triggered a CUDA OOM on reload; the longest call is ~4.5k tokens | 2 |
+| 2026-11-30 | Sample 06 input rewritten from a character sheet into narrative prose | The sheet format produced close-ups of eyes and feet instead of the three PDF scenes (house → lane → garden) | 2 |
 
 ## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*
 - WhisperX word-level karaoke subtitles

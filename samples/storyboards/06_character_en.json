@@ -1,0 +1,245 @@
+{
+  "job_id": "06_character_en",
+  "language": "en",
+  "style": "cinematic realism",
+  "aspect_ratio": "16:9",
+  "source_text": "Salem, a ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals, stands outside his family's traditional mud-brick house with a carved wooden door. He sets off and walks through a quiet village lane lined with tall palm trees. At last, Salem reaches a green garden surrounded by tall trees and blooming flowers.\n",
+  "analysis": {
+    "summary": "Salem, a ten-year-old boy, stands outside his family's traditional mud-brick house with a carved wooden door. He walks through a quiet village lane lined with tall palm trees and reaches a green garden surrounded by tall trees and blooming flowers.",
+    "language_register": "English",
+    "content_type": "historical",
+    "main_subject": "Salem",
+    "time_of_day": "unspecified",
+    "period": "unspecified",
+    "locations": [
+      "Salem's family's traditional mud-brick house",
+      "a quiet village lane",
+      "a green garden"
+    ],
+    "environment": "unspecified",
+    "characters": [
+      {
+        "id": "salem",
+        "name_original": "سالم",
+        "role": "boy",
+        "bible": "ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals"
+      }
+    ],
+    "objects": [
+      "traditional mud-brick house with a carved wooden door",
+      "tall palm trees",
+      "green garden surrounded by tall trees and blooming flowers"
+    ],
+    "actions": [
+      "stands outside his family's traditional mud-brick house",
+      "sets off and walks through a quiet village lane",
+      "reaches a green garden surrounded by tall trees and blooming flowers"
+    ],
+    "lighting": "unspecified",
+    "mood": "unspecified",
+    "visual_style": "unspecified",
+    "key_concepts": [
+      "Salem",
+      "traditional mud-brick house",
+      "quiet village lane",
+      "green garden"
+    ],
+    "cultural_notes": "The setting suggests a traditional Middle Eastern village with elements of rural life, including mud-brick houses, palm trees, and gardens.",
+    "speculative_notes": "The clothing (white cotton thobe, red-and-white checkered scarf, brown leather sandals) is culturally appropriate for a Middle Eastern boy. The garden with blooming flowers suggests a well-maintained rural environment. The time of day and lighting conditions are unspecified but could be inferred based on the setting."
+  },
+  "characters": [
+    {
+      "id": "salem",
+      "name_original": "سالم",
+      "role": "boy",
+      "bible": "ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals",
+      "seed": 294538535,
+      "reference_image": null
+    }
+  ],
+  "scenes": [
+    {
+      "clause_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "description": "Silent opening shot: Wide-angle view of Salem, a ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals, standing outside his family's traditional mud-brick house with a carved wooden door. The scene is set in a rural Middle Eastern village, with warm sunlight casting long shadows on the dusty ground. The atmosphere is peaceful and traditional, with the scent of earth and dry plants in the air.",
+      "prompt": "Wide establishing shot of Salem, a ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals, standing outside his family's traditional mud-brick house with a carved wooden door. Warm sunlight casts long shadows on the dusty ground, the air carries the scent of earth and dry plants, peaceful and traditional, historically inspired, cinematic realism. boy: ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals.",
+      "negative_prompt": "Modern objects, plastic, cars, digital effects, unrealistic lighting",
+      "characters": [
+        "salem"
+      ],
+      "location": "Salem's family's traditional mud-brick house",
+      "environment": "rural Middle Eastern village",
+      "actions": [
+        "stands outside his family's traditional mud-brick house"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "warm sunlight",
+      "atmosphere": "peaceful and traditional",
+      "transition": "cut",
+      "search_queries": [
+        "boy in traditional thobe standing outside mud-brick house",
+        "Middle Eastern village with palm trees and carved wooden door",
+        "traditional Middle Eastern clothing and architecture"
+      ],
+      "required_assets": [
+        "Salem",
+        "mud-brick house",
+        "carved wooden door",
+        "white cotton thobe",
+        "red-and-white checkered scarf",
+        "brown leather sandals"
+      ],
+      "id": "S01",
+      "source_text": "Salem, a ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals, stands outside his family's traditional mud-brick house with a carved wooden door.",
+      "narration": "Salem, a ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals, stands outside his family's traditional mud-brick house with a carved wooden door.",
+      "subtitle": "Salem, a ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals, stands outside his family's traditional mud-brick house with a carved wooden door.",
+      "duration_s": 12.1,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        4
+      ],
+      "description": "Salem sets off and walks through a quiet village lane lined with tall palm trees. The scene transitions from the house to the village lane, showing Salem walking with purpose, the sound of his sandals on the dirt path, and the gentle rustle of palm fronds in the breeze.",
+      "prompt": "Tracking shot of Salem walking through a quiet village lane lined with tall palm trees. The sound of his sandals on the dirt path echoes, the gentle rustle of palm fronds in the breeze, the air is still and warm, cinematic realism. boy: ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals.",
+      "negative_prompt": "Modern objects, plastic, cars, digital effects, unrealistic lighting",
+      "characters": [
+        "salem"
+      ],
+      "location": "a quiet village lane",
+      "environment": "rural Middle Eastern village",
+      "actions": [
+        "sets off and walks through a quiet village lane"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "tracking",
+      "lighting": "warm sunlight",
+      "atmosphere": "still and warm",
+      "transition": "cut",
+      "search_queries": [
+        "boy walking through Middle Eastern village lane",
+        "palm trees and dirt path in rural setting",
+        "traditional Middle Eastern village lane"
+      ],
+      "required_assets": [
+        "Salem",
+        "village lane",
+        "tall palm trees",
+        "dirt path",
+        "sandals"
+      ],
+      "id": "S02",
+      "source_text": "He sets off and walks through a quiet village lane lined with tall palm trees.",
+      "narration": "He sets off and walks through a quiet village lane lined with tall palm trees.",
+      "subtitle": "He sets off and walks through a quiet village lane lined with tall palm trees.",
+      "duration_s": 5.7,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        5
+      ],
+      "description": "Salem reaches a green garden surrounded by tall trees and blooming flowers. The scene ends with him standing at the edge of the garden, looking at the vibrant greenery and colorful blossoms, the air filled with the scent of flowers and the sound of birds.",
+      "prompt": "Close-up of Salem standing at the edge of a green garden surrounded by tall trees and blooming flowers. The air is filled with the scent of flowers and the sound of birds, the light is soft and golden, cinematic realism. boy: ten-year-old boy with short curly black hair, wearing a white cotton thobe, a red-and-white checkered scarf and brown leather sandals.",
+      "negative_prompt": "Modern objects, plastic, cars, digital effects, unrealistic lighting",
+      "characters": [
+        "salem"
+      ],
+      "location": "a green garden",
+      "environment": "rural Middle Eastern village",
+      "actions": [
+        "reaches a green garden surrounded by tall trees and blooming flowers"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "soft and golden",
+      "atmosphere": "vibrant and peaceful",
+      "transition": "cut",
+      "search_queries": [
+        "boy reaching a green garden with blooming flowers",
+        "traditional Middle Eastern garden with tall trees",
+        "vibrant garden surrounded by trees"
+      ],
+      "required_assets": [
+        "Salem",
+        "green garden",
+        "tall trees",
+        "blooming flowers",
+        "birds"
+      ],
+      "id": "S03",
+      "source_text": "At last, Salem reaches a green garden surrounded by tall trees and blooming flowers.",
+      "narration": "At last, Salem reaches a green garden surrounded by tall trees and blooming flowers.",
+      "subtitle": "At last, Salem reaches a green garden surrounded by tall trees and blooming flowers.",
+      "duration_s": 5.7,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [],
+      "description": "Optional silent closing shot: Wide aerial view of the village and garden, showing the traditional mud-brick houses, palm trees, and the green garden in the distance, with the sun setting behind the hills.",
+      "prompt": "Wide aerial shot of the village and garden, showing traditional mud-brick houses, palm trees, and the green garden in the distance, with the sun setting behind the hills, cinematic realism.",
+      "negative_prompt": "Modern objects, plastic, cars, digital effects, unrealistic lighting",
+      "characters": [],
+      "location": "rural Middle Eastern village",
+      "environment": "rural setting",
+      "actions": [],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "sunset",
+      "atmosphere": "peaceful and traditional",
+      "transition": "fade",
+      "search_queries": [
+        "aerial view of traditional Middle Eastern village",
+        "village and garden with sunset",
+        "rural Middle Eastern landscape"
+      ],
+      "required_assets": [
+        "traditional mud-brick houses",
+        "palm trees",
+        "green garden",
+        "sunset"
+      ],
+      "id": "S04",
+      "source_text": "",
+      "narration": "",
+      "subtitle": "",
+      "duration_s": 3.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    }
+  ],
+  "estimated_duration_s": 26.5,
+  "llm": "qwen3:8b",
+  "timings_s": {
+    "analysis": 52.7,
+    "storyboard": 124.7
+  }
+}

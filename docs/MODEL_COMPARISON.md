@@ -130,6 +130,31 @@ Setup issue found: Chatterbox's watermarker (`resemble-perth`) silently fails wi
 
 Pitfall: Arabic sent through `curl -d` in Git Bash on Windows arrived mangled, so the model couldn't read it. Always call the APIs from Python, where UTF-8 is guaranteed.
 
+### 5.4 Arabic understanding & storyboarding: Phase 2 evaluation `[M]`
+
+Method: `bench/eval_llm.py` (see `notebooks/01_llm_arabic_eval.ipynb`). Same six inputs, same prompts and validators, temperature 0.3, Ollama schema-constrained JSON. Recall is the share of the elements the PDF expects for that sample found **in the right analysis field**. Narration is verbatim by construction (the LLM groups clause ids; code checks coverage and order).
+
+**Qwen3-8B (Q4_K_M, `num_ctx` 6144, 6.3 GB → 32% CPU offload):**
+
+| Sample | Recall | Scenes | Est. length | Order check | LLM time |
+|---|---|---|---|---|---|
+| 01 fisherman (AR) | **1.00** (11/11, all 9 PDF §3.1 elements) | 6 | 46 s | — | 2.7 min |
+| 02 old souk (AR, historical) | **1.00** (`historical`, speculation flagged) | 6 | 42 s | — | 2.5 min |
+| 03 water cycle (AR, educational) | 0.875 (missed: "cloud formation" not listed as a concept, though it's shown in S04) | 6 | 47 s | ✅ vapour → condensation → rain → rivers | 3.7 min |
+| 04 explorer (EN) | **1.00** | 4 | 30 s | — | 3.1 min |
+| 05 honeybees (AR, 289 words) | **1.00** | 33 | 4.1 min | ✅ nectar → dance → wax → queen | 27.9 min* |
+| 06 Salem (EN, character) | **1.00**; exactly the PDF's 3 scenes + closing aerial; identical bible in every prompt | 4 | 27 s | — | 3.0 min |
+| **Mean** | **0.979** | | | | |
+
+\*Sample 05 hit two CUDA OOM restarts while the system had only ~2 GB free RAM (a desktop app's WebView had leaked 13 GB). A clean run takes ~12 min.
+
+**ALLaM-7B-Instruct-preview (Q4_K_M): 0/2 valid storyboards. The run was stopped after two samples because both failure modes were conclusive.**
+1. On Arabic input it writes the analysis **in Arabic** even when told to use English, failing validation on all 3 tries per sample. Using it would need an Arabic-language schema plus a separate translation step.
+2. Its trained context is **4096 tokens** (Ollama caps it there), below the ~4.5k our storyboard call needs. On Sample 02 the output overflowed it, and llama.cpp kept context-shifting (runaway generation, no valid JSON after 16 min).
+3. Verdict: **Qwen3-8B stays the LLM.** ALLaM remains a candidate only for a future Arabic-only analysis stage with short outputs.
+
+**Failure modes found and fixed while tuning (each is a validator or rule now):** the model wrote the analysis in Arabic; prompts came out empty; prompts became meta-labels ("The subject is…"); it invented a time of day; system-prompt examples leaked into the output; it merged scenes below the target count; character references didn't match ids. **Remaining known flaws:** non-visual words in prompts ("scent", "sound"), which T2V ignores; `name_original` sometimes back-translated; the camera-variety rule is only partly followed (3 static shots in Sample 01); an opening scene that carries narration is sometimes described as "silent".
+
 ---
 
 ## 6. Decision
@@ -148,7 +173,7 @@ Decision gate C1 (2026-11-30):
 
 **Known limits to carry forward**
 1. Wan clips are 2–3 s per render, so a 5 s scene needs a slow-down (`setpts`), a ping-pong loop, or two chained renders. This is already planned in Phase 6.
-2. Wan 2.2 I2V peaks at 5.93 GB at 33 frames. Longer clips rely on ComfyUI DynamicVRAM offload; the 49-frame cost is measured in the overnight queue.
+2. **Measured overnight (2026-11-30/12-01) `[M]`:** Wan 2.1 T2V at **49 frames (3.06 s)** takes 619–659 s per clip (≈ **210 s per output-second**, 5.2–5.4 GB peak, 6/6 succeeded). Wan 2.2 I2V at **49 frames (2.04 s)** takes 248 s (≈ **122 s per output-second**, 5.86 GB peak); 49 frames cost no more than 33, so the fixed load overhead dominates. Six-clip contact sheet: `bench/out/queue_sheet.png`. All clips match their prompts (village at dawn, fisherman with nets and stone house, wooden boat, boat into sunrise, explorer in misty forest, waterfall lake).
 3. Arabic has a **male voice only** in Piper. A female Arabic voice needs Chatterbox with a female reference clip (WER-gated), or a commercial benchmark.
 4. WER measures intelligibility, not naturalness. A human listening pass on `bench/out/tts_*.wav` is still needed.
 

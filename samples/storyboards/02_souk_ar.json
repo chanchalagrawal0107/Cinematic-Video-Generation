@@ -1,0 +1,277 @@
+{
+  "job_id": "02_souk_ar",
+  "language": "ar",
+  "style": "cinematic realism",
+  "aspect_ratio": "16:9",
+  "source_text": "في قلب مدينة عربية قديمة، كانت الأسواق تضج بالحياة، حيث يجتمع التجار والحرفيون من مختلف المناطق. انتشرت الأقمشة الملونة والتوابل العطرية في الأزقة الضيقة، بينما كان المسافرون يستريحون بالقرب من الساحات القديمة، وتحكي المباني الحجرية قصة حضارة امتدت عبر قرون طويلة.\n",
+  "analysis": {
+    "summary": "In the heart of an ancient Arab city, the markets are lively with traders and craftsmen from different regions. Colorful fabrics and fragrant spices fill the narrow streets, while travelers rest near ancient squares. The stone buildings tell the story of a civilization that has spanned centuries.",
+    "language_register": "MSA",
+    "content_type": "historical",
+    "main_subject": "ancient Arab city",
+    "time_of_day": "unspecified",
+    "period": "ancient",
+    "locations": [
+      "ancient Arab city",
+      "markets",
+      "narrow streets",
+      "ancient squares"
+    ],
+    "environment": "urban",
+    "characters": [],
+    "objects": [
+      "colorful fabrics",
+      "fragrant spices",
+      "stone buildings"
+    ],
+    "actions": [
+      "markets are lively",
+      "traders and craftsmen gather",
+      "travelers rest"
+    ],
+    "lighting": "unspecified",
+    "mood": "vibrant, historical, cultural",
+    "visual_style": "realistic, historical",
+    "key_concepts": [
+      "ancient Arab city",
+      "markets",
+      "traders and craftsmen",
+      "colorful fabrics",
+      "fragrant spices",
+      "narrow streets",
+      "travelers",
+      "ancient squares",
+      "stone buildings",
+      "civilization spanning centuries"
+    ],
+    "cultural_notes": "The text refers to an ancient Arab city, suggesting a historical setting with traditional markets, stone buildings, and cultural elements such as colorful fabrics and fragrant spices. These are typical features of historical Arab cities.",
+    "speculative_notes": "The text does not specify the exact time period, but the mention of 'ancient Arab city' and 'stone buildings' suggests a historical setting. The visual style should reflect traditional architecture and cultural elements. The clothing of traders and craftsmen may be inferred as traditional, but the exact style is unspecified. The weather and time of day are not mentioned, so they remain unspecified."
+  },
+  "characters": [],
+  "scenes": [
+    {
+      "clause_ids": [
+        0
+      ],
+      "description": "Silent opening shot of an ancient Arab city",
+      "prompt": "Wide aerial shot of an ancient Arab city, stone buildings rising from the earth, narrow streets winding through the city, warm light from the sun casting long shadows, vibrant and historical, cinematic realism.",
+      "negative_prompt": "modern architecture, plastic objects, cars, digital effects",
+      "characters": [],
+      "location": "ancient Arab city",
+      "environment": "urban",
+      "actions": [],
+      "camera_angle": "aerial",
+      "camera_movement": "static",
+      "lighting": "sunlight",
+      "atmosphere": "vibrant and historical",
+      "transition": "fade",
+      "search_queries": [
+        "ancient Arab city aerial view",
+        "stone buildings in ancient city",
+        "narrow streets of historical city"
+      ],
+      "required_assets": [],
+      "id": "S01",
+      "source_text": "في قلب مدينة عربية قديمة،",
+      "narration": "في قلب مدينة عربية قديمة،",
+      "subtitle": "في قلب مدينة عربية قديمة،",
+      "duration_s": 7.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        1,
+        2
+      ],
+      "description": "Lively markets with traders and craftsmen",
+      "prompt": "Dynamic dolly-in on a bustling market square, traders and craftsmen from different regions haggling and displaying goods, colorful fabrics and fragrant spices filling the air, warm sunlight filtering through the narrow streets, vibrant and historical, cinematic realism.",
+      "negative_prompt": "modern architecture, plastic objects, cars, digital effects",
+      "characters": [],
+      "location": "markets",
+      "environment": "urban",
+      "actions": [
+        "markets are lively",
+        "traders and craftsmen gather"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "tracking",
+      "lighting": "sunlight",
+      "atmosphere": "vibrant and historical",
+      "transition": "cut",
+      "search_queries": [
+        "bustling ancient market",
+        "traders haggling in historical city",
+        "colorful fabrics in traditional market"
+      ],
+      "required_assets": [],
+      "id": "S02",
+      "source_text": "كانت الأسواق تضج بالحياة، حيث يجتمع التجار والحرفيون من مختلف المناطق.",
+      "narration": "كانت الأسواق تضج بالحياة، حيث يجتمع التجار والحرفيون من مختلف المناطق.",
+      "subtitle": "كانت الأسواق تضج بالحياة، حيث يجتمع التجار والحرفيون من مختلف المناطق.",
+      "duration_s": 8.9,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        3
+      ],
+      "description": "Colorful fabrics and spices in narrow streets",
+      "prompt": "Close-up of a narrow street, colorful fabrics hanging from wooden beams and fragrant spices in open containers, sunlight reflecting off the fabrics, warm and inviting, historical and realistic, cinematic realism.",
+      "negative_prompt": "modern architecture, plastic objects, cars, digital effects",
+      "characters": [],
+      "location": "narrow streets",
+      "environment": "urban",
+      "actions": [
+        "colorful fabrics and fragrant spices fill the air"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "sunlight",
+      "atmosphere": "vibrant and historical",
+      "transition": "cut",
+      "search_queries": [
+        "colorful fabrics in narrow streets",
+        "spices in ancient market",
+        "traditional market details"
+      ],
+      "required_assets": [],
+      "id": "S03",
+      "source_text": "انتشرت الأقمشة الملونة والتوابل العطرية في الأزقة الضيقة،",
+      "narration": "انتشرت الأقمشة الملونة والتوابل العطرية في الأزقة الضيقة،",
+      "subtitle": "انتشرت الأقمشة الملونة والتوابل العطرية في الأزقة الضيقة،",
+      "duration_s": 7.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        4
+      ],
+      "description": "Travelers resting near ancient squares",
+      "prompt": "Wide shot of an ancient square, travelers resting on stone benches, shaded by large trees, warm sunlight filtering through the branches, peaceful and historical, cinematic realism.",
+      "negative_prompt": "modern architecture, plastic objects, cars, digital effects",
+      "characters": [],
+      "location": "ancient squares",
+      "environment": "urban",
+      "actions": [
+        "travelers rest"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "sunlight",
+      "atmosphere": "peaceful and historical",
+      "transition": "cut",
+      "search_queries": [
+        "travelers resting in ancient square",
+        "ancient city square",
+        "stone benches in historical city"
+      ],
+      "required_assets": [],
+      "id": "S04",
+      "source_text": "بينما كان المسافرون يستريحون بالقرب من الساحات القديمة،",
+      "narration": "بينما كان المسافرون يستريحون بالقرب من الساحات القديمة،",
+      "subtitle": "بينما كان المسافرون يستريحون بالقرب من الساحات القديمة،",
+      "duration_s": 7.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        5
+      ],
+      "description": "Stone buildings telling the story of a civilization",
+      "prompt": "Slow crane shot up from the ground to a towering stone building, its surface etched with ancient carvings, sunlight glinting off the stone, historical and realistic, cinematic realism.",
+      "negative_prompt": "modern architecture, plastic objects, cars, digital effects",
+      "characters": [],
+      "location": "ancient Arab city",
+      "environment": "urban",
+      "actions": [
+        "stone buildings tell the story of a civilization"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "crane up",
+      "lighting": "sunlight",
+      "atmosphere": "historical and cultural",
+      "transition": "fade",
+      "search_queries": [
+        "ancient stone buildings",
+        "carved historical architecture",
+        "ancient civilization in city"
+      ],
+      "required_assets": [],
+      "id": "S05",
+      "source_text": "وتحكي المباني الحجرية قصة حضارة امتدت عبر قرون طويلة.",
+      "narration": "وتحكي المباني الحجرية قصة حضارة امتدت عبر قرون طويلة.",
+      "subtitle": "وتحكي المباني الحجرية قصة حضارة امتدت عبر قرون طويلة.",
+      "duration_s": 7.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [],
+      "description": "Silent closing shot of the ancient city",
+      "prompt": "Wide aerial shot of the ancient city at dusk, stone buildings silhouetted against the setting sun, narrow streets winding through the city, warm light fading into darkness, historical and realistic, cinematic realism.",
+      "negative_prompt": "modern architecture, plastic objects, cars, digital effects",
+      "characters": [],
+      "location": "ancient Arab city",
+      "environment": "urban",
+      "actions": [],
+      "camera_angle": "aerial",
+      "camera_movement": "static",
+      "lighting": "dusk",
+      "atmosphere": "historical and cultural",
+      "transition": "fade",
+      "search_queries": [
+        "ancient city at dusk",
+        "stone buildings in historical city",
+        "narrow streets of ancient city"
+      ],
+      "required_assets": [],
+      "id": "S06",
+      "source_text": "",
+      "narration": "",
+      "subtitle": "",
+      "duration_s": 3.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    }
+  ],
+  "estimated_duration_s": 41.5,
+  "llm": "qwen3:8b",
+  "timings_s": {
+    "analysis": 44.4,
+    "storyboard": 107.0
+  }
+}

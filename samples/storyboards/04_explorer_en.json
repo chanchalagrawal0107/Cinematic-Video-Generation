@@ -1,0 +1,221 @@
+{
+  "job_id": "04_explorer_en",
+  "language": "en",
+  "style": "cinematic realism",
+  "aspect_ratio": "16:9",
+  "source_text": "At sunrise, a young explorer walks through a dense forest surrounded by towering trees and morning mist. As the sunlight filters through the branches, the explorer discovers a hidden waterfall cascading into a crystal-clear lake.\n",
+  "analysis": {
+    "summary": "A young explorer walks through a dense forest at sunrise, discovering a hidden waterfall and crystal-clear lake as sunlight filters through the trees.",
+    "language_register": "English",
+    "content_type": "narrative",
+    "main_subject": "explorer",
+    "time_of_day": "sunrise",
+    "period": "unspecified",
+    "locations": [
+      "dense forest",
+      "towering trees",
+      "morning mist",
+      "hidden waterfall",
+      "crystal-clear lake"
+    ],
+    "environment": "natural",
+    "characters": [
+      {
+        "id": "explorer",
+        "name_original": "الاستكشاف",
+        "role": "young explorer",
+        "bible": "young adult, average build, fair skin tone, dark hair, expressive face, wearing practical hiking clothing, carrying a backpack and a map"
+      }
+    ],
+    "objects": [
+      "backpack",
+      "map"
+    ],
+    "actions": [
+      "walks through a dense forest",
+      "discovers a hidden waterfall",
+      "observes a crystal-clear lake"
+    ],
+    "lighting": "morning mist, sunlight filtering through branches",
+    "mood": "adventurous, serene, mysterious",
+    "visual_style": "naturalistic, with emphasis on natural lighting and textures",
+    "key_concepts": [
+      "exploration",
+      "natural beauty",
+      "discovery"
+    ],
+    "cultural_notes": "unspecified",
+    "speculative_notes": "The forest is likely a dense, natural environment with tall trees and morning mist, which is culturally appropriate for a natural setting. The clothing of the explorer is inferred to be practical for hiking and exploration."
+  },
+  "characters": [
+    {
+      "id": "explorer",
+      "name_original": "الاستكشاف",
+      "role": "young explorer",
+      "bible": "young adult, average build, fair skin tone, dark hair, expressive face, wearing practical hiking clothing, carrying a backpack and a map",
+      "seed": 1744809198,
+      "reference_image": null
+    }
+  ],
+  "scenes": [
+    {
+      "clause_ids": [
+        0
+      ],
+      "description": "Silent opening shot: Wide aerial view of a dense forest at sunrise, towering trees shrouded in morning mist, sunlight beginning to pierce through the canopy, naturalistic and serene, cinematic realism.",
+      "prompt": "Wide aerial view of a dense forest at sunrise, towering trees shrouded in morning mist, sunlight beginning to pierce through the canopy, naturalistic and serene, cinematic realism.",
+      "negative_prompt": "plastic objects, cars, modern architecture, artificial lighting",
+      "characters": [],
+      "location": "dense forest",
+      "environment": "natural",
+      "actions": [],
+      "camera_angle": "aerial",
+      "camera_movement": "static",
+      "lighting": "morning mist, soft dawn light",
+      "atmosphere": "serene, mysterious",
+      "transition": "fade",
+      "search_queries": [
+        "sunrise dense forest aerial view",
+        "morning mist forest sunrise",
+        "natural forest sunrise aerial shot"
+      ],
+      "required_assets": [],
+      "id": "S01",
+      "source_text": "At sunrise, a young explorer walks through a dense forest surrounded by towering trees and morning mist.",
+      "narration": "At sunrise, a young explorer walks through a dense forest surrounded by towering trees and morning mist.",
+      "subtitle": "At sunrise, a young explorer walks through a dense forest surrounded by towering trees and morning mist.",
+      "duration_s": 9.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        1
+      ],
+      "description": "Narrative scene: Slow tracking shot following the young explorer as sunlight filters through the branches, revealing the path forward.",
+      "prompt": "Slow tracking shot following a young explorer through a dense forest as sunlight filters through the branches, revealing the path forward, naturalistic and serene, cinematic realism. young explorer: young adult, average build, fair skin tone, dark hair, expressive face, wearing practical hiking clothing, carrying a backpack and a map.",
+      "negative_prompt": "plastic objects, cars, modern architecture, artificial lighting",
+      "characters": [
+        "explorer"
+      ],
+      "location": "dense forest",
+      "environment": "natural",
+      "actions": [
+        "walks through a dense forest"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "tracking",
+      "lighting": "morning mist, sunlight filtering through branches",
+      "atmosphere": "adventurous, serene, mysterious",
+      "transition": "cut",
+      "search_queries": [
+        "explorer walks through forest sunlight",
+        "sunlight filters through forest branches",
+        "tracking shot forest exploration"
+      ],
+      "required_assets": [
+        "backpack",
+        "map"
+      ],
+      "id": "S02",
+      "source_text": "As the sunlight filters through the branches,",
+      "narration": "As the sunlight filters through the branches,",
+      "subtitle": "As the sunlight filters through the branches,",
+      "duration_s": 9.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        2
+      ],
+      "description": "Narrative scene: Close-up of the explorer discovering a hidden waterfall cascading into a crystal-clear lake, with sunlight reflecting on the water.",
+      "prompt": "Close-up of a young explorer discovering a hidden waterfall cascading into a crystal-clear lake, sunlight reflecting on the water, naturalistic and serene, cinematic realism. young explorer: young adult, average build, fair skin tone, dark hair, expressive face, wearing practical hiking clothing, carrying a backpack and a map.",
+      "negative_prompt": "plastic objects, cars, modern architecture, artificial lighting",
+      "characters": [
+        "explorer"
+      ],
+      "location": "hidden waterfall, crystal-clear lake",
+      "environment": "natural",
+      "actions": [
+        "discovers a hidden waterfall",
+        "observes a crystal-clear lake"
+      ],
+      "camera_angle": "close-up",
+      "camera_movement": "static",
+      "lighting": "morning mist, sunlight reflecting on water",
+      "atmosphere": "serene, mysterious",
+      "transition": "cut",
+      "search_queries": [
+        "explorer discovers hidden waterfall",
+        "crystal-clear lake sunlight reflection",
+        "hidden waterfall natural beauty"
+      ],
+      "required_assets": [
+        "backpack",
+        "map"
+      ],
+      "id": "S03",
+      "source_text": "the explorer discovers a hidden waterfall cascading into a crystal-clear lake.",
+      "narration": "the explorer discovers a hidden waterfall cascading into a crystal-clear lake.",
+      "subtitle": "the explorer discovers a hidden waterfall cascading into a crystal-clear lake.",
+      "duration_s": 9.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [],
+      "description": "Optional silent closing shot: Wide shot of the crystal-clear lake reflecting the sunlight, surrounded by towering trees and morning mist, naturalistic and serene, cinematic realism.",
+      "prompt": "Wide shot of a crystal-clear lake reflecting the sunlight, surrounded by towering trees and morning mist, naturalistic and serene, cinematic realism.",
+      "negative_prompt": "plastic objects, cars, modern architecture, artificial lighting",
+      "characters": [],
+      "location": "hidden waterfall, crystal-clear lake",
+      "environment": "natural",
+      "actions": [],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "morning mist, sunlight reflecting on water",
+      "atmosphere": "serene, mysterious",
+      "transition": "fade",
+      "search_queries": [
+        "crystal-clear lake sunrise reflection",
+        "hidden waterfall natural beauty",
+        "morning mist lake reflection"
+      ],
+      "required_assets": [],
+      "id": "S04",
+      "source_text": "",
+      "narration": "",
+      "subtitle": "",
+      "duration_s": 3.0,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    }
+  ],
+  "estimated_duration_s": 30.0,
+  "llm": "qwen3:8b",
+  "timings_s": {
+    "analysis": 40.2,
+    "storyboard": 145.2
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "job_id": "01_fisherman_ar",
+  "language": "ar",
+  "style": "cinematic realism",
+  "aspect_ratio": "16:9",
+  "source_text": "مع بزوغ الفجر، خرج الصياد من منزله الصغير المطل على البحر، وحمل شباكه متجهاً نحو قاربه الخشبي، بينما بدأت أشعة الشمس الذهبية تنعكس على سطح المياه. صعد الصياد إلى قاربه وأبحر بهدوء نحو الأفق، حيث كانت أسراب الطيور تحلق فوق البحر في مشهد يجمع بين جمال الطبيعة وهدوء الصباح.\n",
+  "analysis": {
+    "summary": "A fisherman leaves his small seaside house at dawn, carrying his net toward his wooden boat. As he sails quietly toward the horizon, flocks of birds fly above the sea, creating a scene of natural beauty and calm.",
+    "language_register": "MSA",
+    "content_type": "historical",
+    "main_subject": "fisherman",
+    "time_of_day": "dawn",
+    "period": "unspecified",
+    "locations": [
+      "small seaside house",
+      "sea",
+      "wooden boat",
+      "horizon",
+      "sea surface"
+    ],
+    "environment": "coastal area, early morning, calm sea, golden sunlight",
+    "characters": [
+      {
+        "id": "fisherman",
+        "name_original": "الصياد",
+        "role": "fisherman",
+        "bible": "middle-aged man, average build, olive skin tone, short black hair, weathered face, wearing a simple white tunic and a straw hat, carrying a fishing net"
+      }
+    ],
+    "objects": [
+      "small seaside house",
+      "fishing net",
+      "wooden boat",
+      "sea",
+      "sunlight",
+      "flocks of birds"
+    ],
+    "actions": [
+      "left his small seaside house",
+      "carried his net",
+      "headed toward his wooden boat",
+      "climbed onto his boat",
+      "sailed quietly toward the horizon",
+      "flocks of birds flew above the sea"
+    ],
+    "lighting": "golden sunlight reflecting on the water surface",
+    "mood": "calm, peaceful, beautiful",
+    "visual_style": "realistic, natural lighting, detailed textures of the sea and boat",
+    "key_concepts": [
+      "dawn",
+      "fisherman",
+      "seaside",
+      "fishing",
+      "natural beauty",
+      "calmness"
+    ],
+    "cultural_notes": "The scene reflects traditional coastal life, likely in a Middle Eastern or Mediterranean setting.",
+    "speculative_notes": "The fisherman's clothing and boat are culturally appropriate for a coastal region, but the exact country or time period is unspecified. The boat is likely traditional, and the fisherman's attire is consistent with a simple, working-class lifestyle."
+  },
+  "characters": [
+    {
+      "id": "fisherman",
+      "name_original": "الصياد",
+      "role": "fisherman",
+      "bible": "middle-aged man, average build, olive skin tone, short black hair, weathered face, wearing a simple white tunic and a straw hat, carrying a fishing net",
+      "seed": 972344945,
+      "reference_image": null
+    }
+  ],
+  "scenes": [
+    {
+      "clause_ids": [
+        0
+      ],
+      "description": "Silent opening shot of the coastal landscape at dawn",
+      "prompt": "Wide aerial shot of a small seaside house at dawn, golden sunlight reflecting on the calm sea surface, mist rising from the water, early morning, serene and peaceful, cinematic realism.",
+      "negative_prompt": "modern objects, cars, plastic, urban elements",
+      "characters": [],
+      "location": "coastal area",
+      "environment": "early morning, calm sea, golden sunlight",
+      "actions": [],
+      "camera_angle": "aerial",
+      "camera_movement": "static",
+      "lighting": "golden sunlight",
+      "atmosphere": "serene and peaceful",
+      "transition": "fade",
+      "search_queries": [
+        "coastal house at dawn",
+        "golden sunlight on sea",
+        "early morning coastal landscape"
+      ],
+      "required_assets": [],
+      "id": "S01",
+      "source_text": "مع بزوغ الفجر،",
+      "narration": "مع بزوغ الفجر،",
+      "subtitle": "مع بزوغ الفجر،",
+      "duration_s": 6.7,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        1
+      ],
+      "description": "The fisherman leaves his house",
+      "prompt": "Close-up of the fisherman leaving his small seaside house, olive skin tone, short black hair, weathered face, wearing a simple white tunic and a straw hat, early morning, cinematic realism. fisherman: middle-aged man, average build, olive skin tone, short black hair, weathered face, wearing a simple white tunic and a straw hat, carrying a fishing net.",
+      "negative_prompt": "modern objects, cars, plastic, urban elements",
+      "characters": [
+        "fisherman"
+      ],
+      "location": "small seaside house",
+      "environment": "early morning, calm sea, golden sunlight",
+      "actions": [
+        "left his small seaside house"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "static",
+      "lighting": "golden sunlight",
+      "atmosphere": "serene and peaceful",
+      "transition": "cut",
+      "search_queries": [
+        "fisherman leaving house at dawn",
+        "coastal morning",
+        "seaside house"
+      ],
+      "required_assets": [
+        "fisherman",
+        "small seaside house"
+      ],
+      "id": "S02",
+      "source_text": "خرج الصياد من منزله الصغير المطل على البحر،",
+      "narration": "خرج الصياد من منزله الصغير المطل على البحر،",
+      "subtitle": "خرج الصياد من منزله الصغير المطل على البحر،",
+      "duration_s": 6.7,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        2
+      ],
+      "description": "The fisherman carries his net toward his boat",
+      "prompt": "Tracking shot of the fisherman walking toward his wooden boat, carrying a fishing net, golden sunlight reflecting on the sea surface, early morning, cinematic realism. fisherman: middle-aged man, average build, olive skin tone, short black hair, weathered face, wearing a simple white tunic and a straw hat, carrying a fishing net.",
+      "negative_prompt": "modern objects, cars, plastic, urban elements",
+      "characters": [
+        "fisherman"
+      ],
+      "location": "sea",
+      "environment": "early morning, calm sea, golden sunlight",
+      "actions": [
+        "carried his net",
+        "headed toward his wooden boat"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "tracking",
+      "lighting": "golden sunlight",
+      "atmosphere": "serene and peaceful",
+      "transition": "cut",
+      "search_queries": [
+        "fisherman carrying net",
+        "wooden boat at dawn",
+        "coastal morning"
+      ],
+      "required_assets": [
+        "fisherman",
+        "fishing net",
+        "wooden boat"
+      ],
+      "id": "S03",
+      "source_text": "وحمل شباكه متجهاً نحو قاربه الخشبي،",
+      "narration": "وحمل شباكه متجهاً نحو قاربه الخشبي،",
+      "subtitle": "وحمل شباكه متجهاً نحو قاربه الخشبي،",
+      "duration_s": 6.7,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        3
+      ],
+      "description": "Golden sunlight reflects on the sea surface",
+      "prompt": "Wide shot of the sea surface with golden sunlight reflecting, mist rising, early morning, cinematic realism, natural lighting.",
+      "negative_prompt": "modern objects, cars, plastic, urban elements",
+      "characters": [],
+      "location": "sea",
+      "environment": "early morning, calm sea, golden sunlight",
+      "actions": [],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "golden sunlight",
+      "atmosphere": "serene and peaceful",
+      "transition": "dissolve",
+      "search_queries": [
+        "golden sunlight on sea",
+        "coastal morning light",
+        "calm sea surface"
+      ],
+      "required_assets": [
+        "sea",
+        "golden sunlight"
+      ],
+      "id": "S04",
+      "source_text": "بينما بدأت أشعة الشمس الذهبية تنعكس على سطح المياه.",
+      "narration": "بينما بدأت أشعة الشمس الذهبية تنعكس على سطح المياه.",
+      "subtitle": "بينما بدأت أشعة الشمس الذهبية تنعكس على سطح المياه.",
+      "duration_s": 7.4,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        4
+      ],
+      "description": "The fisherman sails toward the horizon",
+      "prompt": "Dolly-in on the fisherman climbing onto his wooden boat, golden sunlight reflecting on the sea surface, early morning, cinematic realism. fisherman: middle-aged man, average build, olive skin tone, short black hair, weathered face, wearing a simple white tunic and a straw hat, carrying a fishing net.",
+      "negative_prompt": "modern objects, cars, plastic, urban elements",
+      "characters": [
+        "fisherman"
+      ],
+      "location": "wooden boat",
+      "environment": "early morning, calm sea, golden sunlight",
+      "actions": [
+        "climbed onto his boat",
+        "sailed quietly toward the horizon"
+      ],
+      "camera_angle": "medium",
+      "camera_movement": "slow dolly in",
+      "lighting": "golden sunlight",
+      "atmosphere": "serene and peaceful",
+      "transition": "cut",
+      "search_queries": [
+        "fisherman sailing at dawn",
+        "wooden boat on sea",
+        "coastal morning"
+      ],
+      "required_assets": [
+        "fisherman",
+        "wooden boat",
+        "sea"
+      ],
+      "id": "S05",
+      "source_text": "صعد الصياد إلى قاربه وأبحر بهدوء نحو الأفق،",
+      "narration": "صعد الصياد إلى قاربه وأبحر بهدوء نحو الأفق،",
+      "subtitle": "صعد الصياد إلى قاربه وأبحر بهدوء نحو الأفق،",
+      "duration_s": 6.7,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    },
+    {
+      "clause_ids": [
+        5
+      ],
+      "description": "Birds fly above the sea in a peaceful scene",
+      "prompt": "Wide shot of flocks of birds flying above the calm sea surface, golden sunlight reflecting, early morning, cinematic realism.",
+      "negative_prompt": "modern objects, cars, plastic, urban elements",
+      "characters": [],
+      "location": "sea",
+      "environment": "early morning, calm sea, golden sunlight",
+      "actions": [
+        "flocks of birds flew above the sea"
+      ],
+      "camera_angle": "wide",
+      "camera_movement": "static",
+      "lighting": "golden sunlight",
+      "atmosphere": "serene and peaceful",
+      "transition": "fade",
+      "search_queries": [
+        "birds flying over sea",
+        "coastal morning birds",
+        "golden sunlight on water"
+      ],
+      "required_assets": [
+        "flocks of birds",
+        "sea",
+        "golden sunlight"
+      ],
+      "id": "S06",
+      "source_text": "حيث كانت أسراب الطيور تحلق فوق البحر في مشهد يجمع بين جمال الطبيعة وهدوء الصباح.",
+      "narration": "حيث كانت أسراب الطيور تحلق فوق البحر في مشهد يجمع بين جمال الطبيعة وهدوء الصباح.",
+      "subtitle": "حيث كانت أسراب الطيور تحلق فوق البحر في مشهد يجمع بين جمال الطبيعة وهدوء الصباح.",
+      "duration_s": 11.9,
+      "source_type": null,
+      "provider": null,
+      "license": null,
+      "route_reason": null,
+      "qa_score": null,
+      "asset_path": null,
+      "audio_path": null
+    }
+  ],
+  "estimated_duration_s": 46.1,
+  "llm": "qwen3:8b",
+  "timings_s": {
+    "analysis": 51.8,
+    "storyboard": 109.4
+  }
+}

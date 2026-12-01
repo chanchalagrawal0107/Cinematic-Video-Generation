@@ -27,6 +27,8 @@ if __name__ == "__main__":
     frames = int(sys.argv[1]) if len(sys.argv) > 1 else 49
     steps = int(sys.argv[2]) if len(sys.argv) > 2 else 30
     for i, (name, prompt) in enumerate(SHOTS.items()):
+        if (OUT / "queue" / f"{name}.mp4").exists():  # resumable: skip clips already rendered
+            continue
         _video(f"queue/{name}", "wan2.1-t2v-1.3B-fp16", "t2v_wan21", 16,
                dict(prompt=prompt, negative=NEG, width=832, height=480, frames=frames, steps=steps, seed=1000 + i))
     print("queue done:", OUT / "queue")
