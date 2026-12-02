@@ -1,0 +1,302 @@
+[
+ {
+  "n": 1,
+  "job": "02_souk_ar",
+  "scene": "S01",
+  "description": "Silent opening shot of an ancient Arab city",
+  "key": "commons:video:177962531",
+  "url": "https://commons.wikimedia.org/wiki/File:WP25_Anthem_video.webm",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": -0.1184,
+   "description, shot prefix removed": -0.0792,
+   "'a photo of' + description": -0.0616,
+   "first clause of description": -0.0792
+  }
+ },
+ {
+  "n": 2,
+  "job": "03_water_cycle_ar",
+  "scene": "S03",
+  "description": "Wide shot: Cool blue light as temperature drops, vapor begins to condense, forming small droplets in the upper atmosphere.",
+  "key": "openverse:photo:2e88f68c-e2a5-495b-abe3-35dc07a0b189",
+  "url": "https://www.flickr.com/photos/24662369@N07/5880575519",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": 0.0158,
+   "description, shot prefix removed": 0.0738,
+   "'a photo of' + description": 0.0538,
+   "first clause of description": 0.0185
+  }
+ },
+ {
+  "n": 3,
+  "job": "03_water_cycle_ar",
+  "scene": "S06",
+  "description": "Silent closing shot: Water flows into rivers, returning to the ocean, soft light, natural and cyclical.",
+  "key": "commons:video:154942747",
+  "url": "https://commons.wikimedia.org/wiki/File:On_the_Mississippi_with_the_DJI_Avata_FPV_Video_Drone_-_February_12,_2023.webm",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": 0.0299,
+   "description, shot prefix removed": 0.0347,
+   "'a photo of' + description": 0.0468,
+   "first clause of description": 0.0335
+  }
+ },
+ {
+  "n": 4,
+  "job": "02_souk_ar",
+  "scene": "S01",
+  "description": "Silent opening shot of an ancient Arab city",
+  "key": "openverse:photo:6adf9b84-a492-48fb-b03c-9b427ec0e03b",
+  "url": "https://www.flickr.com/photos/9298216@N08/6633336083",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": 0.0265,
+   "description, shot prefix removed": 0.0495,
+   "'a photo of' + description": 0.0556,
+   "first clause of description": 0.0495
+  }
+ },
+ {
+  "n": 5,
+  "job": "02_souk_ar",
+  "scene": "S03",
+  "description": "Colorful fabrics and spices in narrow streets",
+  "key": "openverse:photo:98d655ef-7842-4cde-8536-6ca51946a985",
+  "url": "https://www.flickr.com/photos/10058483@N00/6546099635",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": -0.0279,
+   "description, shot prefix removed": -0.0112,
+   "'a photo of' + description": -0.0113,
+   "first clause of description": -0.0112
+  }
+ },
+ {
+  "n": 6,
+  "job": "02_souk_ar",
+  "scene": "S02",
+  "description": "Lively markets with traders and craftsmen",
+  "key": "openverse:photo:710cafe3-ad94-4fff-897e-0e9e20e9edd8",
+  "url": "https://www.flickr.com/photos/88059007@N03/8116467119",
+  "relevant": true,
+  "scores": {
+   "description+prompt (current)": 0.0765,
+   "description, shot prefix removed": 0.0903,
+   "'a photo of' + description": 0.0685,
+   "first clause of description": 0.0903
+  }
+ },
+ {
+  "n": 7,
+  "job": "01_fisherman_ar",
+  "scene": "S06",
+  "description": "Birds fly above the sea in a peaceful scene",
+  "key": "openverse:photo:a8b1c20f-9322-4c75-9d8c-595a76c43637",
+  "url": "https://www.flickr.com/photos/50169152@N06/48844052686",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": -0.0684,
+   "description, shot prefix removed": -0.0108,
+   "'a photo of' + description": -0.004,
+   "first clause of description": -0.0108
+  }
+ },
+ {
+  "n": 8,
+  "job": "03_water_cycle_ar",
+  "scene": "S02",
+  "description": "Medium shot: Close-up of water evaporating into vapor, rising into the upper atmosphere, steam-like clouds forming above the ocean, soft light.",
+  "key": "openverse:photo:22b78924-b710-4b1b-925b-71656c72a453",
+  "url": "https://www.flickr.com/photos/24662369@N07/5613590383",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": 0.0078,
+   "description, shot prefix removed": 0.0436,
+   "'a photo of' + description": 0.0686,
+   "first clause of description": 0.0363
+  }
+ },
+ {
+  "n": 9,
+  "job": "02_souk_ar",
+  "scene": "S02",
+  "description": "Lively markets with traders and craftsmen",
+  "key": "openverse:photo:4d9422b5-437b-4a32-a3e2-18d3d293a0a5",
+  "url": "https://www.flickr.com/photos/22118036@N00/2527821374",
+  "relevant": true,
+  "scores": {
+   "description+prompt (current)": 0.0463,
+   "description, shot prefix removed": 0.0668,
+   "'a photo of' + description": 0.047,
+   "first clause of description": 0.0668
+  }
+ },
+ {
+  "n": 10,
+  "job": "02_souk_ar",
+  "scene": "S04",
+  "description": "Travelers resting near ancient squares",
+  "key": "openverse:photo:cf43b9f8-775d-481f-a942-aa93291763a0",
+  "url": "https://www.flickr.com/photos/39351850@N00/490464375",
+  "relevant": true,
+  "scores": {
+   "description+prompt (current)": -0.0195,
+   "description, shot prefix removed": -0.0038,
+   "'a photo of' + description": 0.0189,
+   "first clause of description": -0.0038
+  }
+ },
+ {
+  "n": 11,
+  "job": "01_fisherman_ar",
+  "scene": "S01",
+  "description": "Silent opening shot of the coastal landscape at dawn",
+  "key": "openverse:photo:b061a50b-58d3-4ef5-b955-411a31e88a6d",
+  "url": "https://www.flickr.com/photos/41284017@N08/21417891800",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": -0.0368,
+   "description, shot prefix removed": 0.0171,
+   "'a photo of' + description": 0.0223,
+   "first clause of description": 0.0171
+  }
+ },
+ {
+  "n": 12,
+  "job": "02_souk_ar",
+  "scene": "S04",
+  "description": "Travelers resting near ancient squares",
+  "key": "openverse:photo:46c5a7b0-2298-4efe-a1d9-fcf8f25e93d8",
+  "url": "https://www.flickr.com/photos/39415781@N06/9603553174",
+  "relevant": true,
+  "scores": {
+   "description+prompt (current)": -0.0043,
+   "description, shot prefix removed": 0.0106,
+   "'a photo of' + description": 0.0335,
+   "first clause of description": 0.0106
+  }
+ },
+ {
+  "n": 13,
+  "job": "02_souk_ar",
+  "scene": "S01",
+  "description": "Silent opening shot of an ancient Arab city",
+  "key": "openverse:photo:41962a01-3a71-4d28-8399-2d286c3ef443",
+  "url": "https://www.flickr.com/photos/11433049@N02/9395904040",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": 0.0186,
+   "description, shot prefix removed": 0.0448,
+   "'a photo of' + description": 0.0497,
+   "first clause of description": 0.0448
+  }
+ },
+ {
+  "n": 14,
+  "job": "02_souk_ar",
+  "scene": "S04",
+  "description": "Travelers resting near ancient squares",
+  "key": "openverse:photo:578ed49a-1e6e-4e49-b729-8d8167990add",
+  "url": "https://www.flickr.com/photos/8721758@N06/4550352543",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": 0.0024,
+   "description, shot prefix removed": -0.0158,
+   "'a photo of' + description": 0.0038,
+   "first clause of description": -0.0158
+  }
+ },
+ {
+  "n": 15,
+  "job": "03_water_cycle_ar",
+  "scene": "S03",
+  "description": "Wide shot: Cool blue light as temperature drops, vapor begins to condense, forming small droplets in the upper atmosphere.",
+  "key": "openverse:photo:7b196fe8-2c19-4a41-916f-4dafda929cc7",
+  "url": "https://www.flickr.com/photos/80824546@N00/6881146523",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": -0.0799,
+   "description, shot prefix removed": -0.0235,
+   "'a photo of' + description": -0.0451,
+   "first clause of description": 0.0023
+  }
+ },
+ {
+  "n": 16,
+  "job": "03_water_cycle_ar",
+  "scene": "S04",
+  "description": "Close-up: Vapor condenses into droplets, forming clouds, soft light, swirling motion, natural and poetic.",
+  "key": "openverse:photo:efbbebef-b904-4791-a896-92f7c0b5a270",
+  "url": "https://www.flickr.com/photos/7621212@N02/5951117603",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": -0.0059,
+   "description, shot prefix removed": 0.02,
+   "'a photo of' + description": 0.0237,
+   "first clause of description": 0.0277
+  }
+ },
+ {
+  "n": 17,
+  "job": "02_souk_ar",
+  "scene": "S01",
+  "description": "Silent opening shot of an ancient Arab city",
+  "key": "openverse:photo:55b7af40-c811-4eb2-8011-c5dcdeb6fadc",
+  "url": "https://www.flickr.com/photos/131814204@N04/48312610477",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": -0.0464,
+   "description, shot prefix removed": -0.0239,
+   "'a photo of' + description": -0.0123,
+   "first clause of description": -0.0239
+  }
+ },
+ {
+  "n": 18,
+  "job": "03_water_cycle_ar",
+  "scene": "S06",
+  "description": "Silent closing shot: Water flows into rivers, returning to the ocean, soft light, natural and cyclical.",
+  "key": "openverse:photo:d04b2816-c685-4dfb-ac6f-d5ac8643c4f2",
+  "url": "https://www.flickr.com/photos/24662369@N07/7210515330",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": 0.0382,
+   "description, shot prefix removed": 0.0722,
+   "'a photo of' + description": 0.0725,
+   "first clause of description": 0.0552
+  }
+ },
+ {
+  "n": 19,
+  "job": "03_water_cycle_ar",
+  "scene": "S05",
+  "description": "Wide shot: Rain falls from the clouds, water droplets falling down, soft light, natural and dynamic.",
+  "key": "commons:video:31379070",
+  "url": "https://commons.wikimedia.org/wiki/File:Drip_video.webm",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": -0.0117,
+   "description, shot prefix removed": 0.01,
+   "'a photo of' + description": 0.0231,
+   "first clause of description": 0.0232
+  }
+ },
+ {
+  "n": 20,
+  "job": "03_water_cycle_ar",
+  "scene": "S02",
+  "description": "Medium shot: Close-up of water evaporating into vapor, rising into the upper atmosphere, steam-like clouds forming above the ocean, soft light.",
+  "key": "openverse:photo:2aa03eaf-89c5-4947-bbde-01df9f2ab08d",
+  "url": "https://www.flickr.com/photos/29001414@N00/9208026698",
+  "relevant": false,
+  "scores": {
+   "description+prompt (current)": -0.0621,
+   "description, shot prefix removed": -0.0366,
+   "'a photo of' + description": -0.0248,
+   "first clause of description": 0.0476
+  }
+ }
+]

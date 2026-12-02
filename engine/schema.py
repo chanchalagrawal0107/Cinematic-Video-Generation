@@ -91,8 +91,11 @@ class Scene(ScenePlan):
     source_type: Optional[SourceType] = None
     provider: Optional[str] = None
     license: Optional[str] = None
+    author: Optional[str] = None
+    source_url: Optional[str] = None
     route_reason: Optional[str] = None
     qa_score: Optional[float] = None
+    qa_passed: Optional[bool] = None
     asset_path: Optional[str] = None
     audio_path: Optional[str] = None
 

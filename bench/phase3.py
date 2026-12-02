@@ -6,7 +6,6 @@ Usage (project venv, ComfyUI running):
 Timings/VRAM rows go to bench/results.jsonl (same recorder as the smoke tests).
 """
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -14,21 +13,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 from smoke import OUT, ROOT, record
 from engine import generate, retrieve
+from engine.retrieve import frame_at
 from engine.schema import Storyboard
 
 IMG = ROOT / "docs" / "img"
 S06 = ROOT / "samples" / "storyboards" / "06_character_en.json"
-
-
-def frame_at(mp4, frac):
-    """One frame of a clip at frac (0..1) of its length, as a PIL image."""
-    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp4)],
-                               capture_output=True, text=True).stdout)
-    png = Path(mp4).with_suffix(f".{int(frac * 100)}.png")
-    # last frame: decode the final 0.5 s and keep overwriting (a seek near the end can land past the last frame)
-    seek = ["-sseof", "-0.5", "-i", str(mp4), "-update", "1"] if frac >= 1 else ["-ss", f"{dur * frac:.2f}", "-i", str(mp4), "-frames:v", "1"]
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *seek, str(png)], check=True)
-    return Image.open(png).convert("RGB")
 
 
 def grid(rows, out, cell_h=270, label_w=260):

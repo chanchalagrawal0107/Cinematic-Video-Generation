@@ -232,6 +232,78 @@ The router isn't built yet (Phase 4), but its first rule ("recurring character �
 2. Close-up prompts make IP-Adapter fall back to the reference's studio backdrop more often than wide prompts do. Candidate fix: a re-roll with a new seed when QA fails (Phase 4 regeneration path).
 3. Bible quality from Phase 2 carries straight through. The fisherman bible includes a prop ("carrying a fishing net") despite the permanent-appearance rule, and it has no regional cues, so the man reads as generic or East Asian rather than Arab. Character prompts need culturally specific bible text (an analysis-prompt fix, not a generation fix).
 
+### 5.8 Stock retrieval, semantic rerank and routing: Phase 4 `[M]`
+
+**Sources actually used (2026-12-01):**
+- **Pexels:** new API keys are paused.
+- **Pixabay:** the key page answered "Rate limit exceeded".
+
+Both are implemented and switch on automatically once a key is in `.env`. Phase 4 ran on the keyless README §3 fallbacks:
+- **Wikimedia Commons** for video. Every file carries its own licence; CC0, PD, CC BY and CC BY-SA are accepted, and GFDL is refused.
+- **Openverse** for photos. It is limited to licences that allow commercial use and modification.
+
+Licence, author and URL are recorded per asset. **CC BY-SA** (most Commons video) is allowed by default but would make the final video BY-SA; `allow_share_alike: false` in `config.yaml` drops those assets.
+
+**Pipeline** (`engine/retrieve.py: rank`, run with `python -m engine.router <storyboard.json>`):
+1. Gather candidates for each of the scene's 2–3 `search_queries` × provider × media type, at most 10 each, deduplicated, with already-used assets excluded. Aspect band for 16:9 is 1.25–2.4: Openverse's "wide" filter returns 5:1 panoramas.
+2. **Pass 1:** score one frame per candidate with SigLIP against the scene's **description + full prompt** (not the keywords). **Pass 2:** score extra frames only for the top 6 videos, then average.
+3. A **not-footage filter** has two parts: a zero-shot SigLIP check ("a video game screenshot / a map / a satellite image / a chart / a slide with text" vs "a photograph of a real scene") and a **title blocklist** (gameplay, simulation, visualization, animation, render, screenshot, infographic, diagram). Pixels alone missed a top-down 0 A.D. strategy-game capture, which SigLIP rated as a real photo (0.082 vs 0.049); its Commons title gave it away.
+4. Router: a passing video beats a passing photo. Each pick is **downloaded and QA'd on the real file** (first/middle/last frames, minimum score). A pick that fails QA, or can't be downloaded, falls through to the next candidate, with at most 3 tries per scene. Every decision is written to `route_reason`, and the full ranking, including QA-failed picks, goes to `outputs/<job>/retrieval.json`.
+5. HTTP requests send a User-Agent with a contact URL, as Wikimedia's policy asks. Without one, `upload.wikimedia.org` answered HTTP 429 to every media request; with it, 200 (same file, A/B tested).
+
+**Calibration:** [`notebooks/04_retrieval_rerank.ipynb`](../notebooks/04_retrieval_rerank.ipynb), using 20 hand-labelled pairs spread over the score range (4 relevant).
+| Scene text scored against | AUC |
+|---|---|
+| **description + prompt (README design)** | **0.750** |
+| description without the shot prefix | 0.703 |
+| first clause only | 0.672 |
+| "a photo of" + description | 0.656 |
+
+The threshold sweep gives **0.04 → accuracy 0.90 with 0 wrong accepts**. The README's starting value of 0.10 rejected everything, because long scene texts put real photos at −0.12…+0.09.
+
+AI visuals keep a separate QA threshold of **0.10**, because they are scored against their own prompt. QA scores the first, middle and last frames and keeps the minimum.
+
+**Sample 03 (water cycle) routing (C4 by-eye check), sheet [`docs/img/rerank_03_water_cycle_ar.jpg`](img/rerank_03_water_cycle_ar.jpg):**
+| Scene | Route | Why | By eye |
+|---|---|---|---|
+| S01 ocean at sunrise | T2V (AI clip 1 of 2) | best usable stock −0.025 (26 candidates, 7 filtered) | justified: best was a lake sunset |
+| S02 evaporation | T2V (2 of 2) | best 0.035; 16 of 35 filtered (satellite maps) | justified |
+| S03 condensation | SDXL + Ken Burns | 1 video passed rerank (0.044), was downloaded, then **failed QA on the file (0.009)**: a frozen water drop | justified, and the QA gate worked |
+| S04 vapour → clouds | stock photo (Openverse), 0.056 | | ✓ blue sky with cumulus |
+| S05 rain | SDXL + Ken Burns | best 0.025 | justified: nothing better than a single droplet |
+| S06 water returning | stock photo, 0.053 | | ✓ aerial surf coastline (ocean, not river) |
+
+**Irrelevant keyword hits rejected** (providers' #1 result for a query; full log in `bench/rerank_rejected_03.txt`):
+- "Spilling water on hot grill coal" for *water evaporating into vapor*: −0.090
+- A Flickr boardwalk bench for *sunlight warming ocean*: −0.110
+- "Computer simulation of star formation" for *cloud formation process*: −0.006
+- Cars in a rainy car park for *vapor condensing in clouds*: −0.040
+- NOAA ocean-colour and lightning maps: filtered as not footage
+- **Rejected after download by QA on the real file:** the frozen drop (S03 0.009, S04 −0.012) and a 1951 black-and-white flood newsreel (S06 0.004)
+
+**Stock-video accept path (smoke test, same code):** a test scene "waves breaking on a sandy beach" chose Commons video 174336538 ("Strong waves from hurricane Erin at White Crest Beach"). It passed QA on the file (0.047) and was recorded as CC BY 4.0, author Magpieturtle, with its URL. The file is VP9 854×480, 16.9 s, and decodes with ffmpeg.
+
+**Other samples (by eye):**
+- **Sample 02 (historical souk):**
+  - Good: S01 Yemeni old city (0.092), S03 spice sacks, S06 old alley.
+  - S02's market is modern (scooters, plastic toys): **anachronistic**, since SigLIP does not penalise the wrong period.
+  - S05 shows a Mesoamerican ruin: wrong culture.
+  - S04: the European courtyard failed QA on the file (0.037), so the scene went to **T2V**.
+  - S06: the 0 A.D. game capture was a candidate, but the title filter now removes it; the old alley photo was chosen.
+- **Sample 01:**
+  - S01, a misty coastal town at dawn, is good.
+  - S04, flat blue water, is weak (no golden light).
+  - S06, birds on the sea at sunrise, failed QA at 0.035 although it fits: a **false negative**. The scene went to T2V.
+  - QA also re-flagged the drifted I2V clip S02 (0.088 < 0.10) and passed S03/S05 (0.125/0.132).
+
+**Timing `[M]`:** route + retrieve took 96–300 s per sample on a fresh run (API calls, thumbnails, frame grabs and up to 3 QA'd downloads). Warm caches cut that to 37–47 s. QA takes under 2 s.
+
+**Limits found:**
+1. **Supply, not ranking, is the bottleneck.** The keyless libraries rarely hold cinematic footage of abstract or educational beats (evaporation, condensation). Half of Sample 03 goes to AI. Pexels/Pixabay would change this; the code is ready for them.
+2. **Wikimedia rate-limits anonymous clients** (HTTP 429). This is fixed by a policy-conformant User-Agent with contact info (`HTTP_USER_AGENT` in `.env` overrides it). Large bursts may still be throttled; failed downloads fall through to the next candidate.
+3. **SigLIP-base doesn't see period or culture.** Modern markets pass for an "ancient souk". Historical scenes need period words in the scored text, or a stronger scorer.
+4. **The 20-pair calibration is small (4 positives).** Two wrong videos (frozen drop, flood newsreel) passed the 0.04 rerank on their thumbnails. The QA gate on the downloaded file is what caught them. In this run no Sample 01–03 scene ended up with stock video: every Commons video that passed rerank failed QA. The positive path is shown by the beach smoke test.
+
 ---
 
 ## 6. Decision

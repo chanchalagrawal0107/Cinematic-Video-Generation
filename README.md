@@ -83,7 +83,7 @@ API: api.py (FastAPI) · UI: app.py (Gradio) · Orchestrator/CLI: engine/pipelin
 | TTS (Arabic + English) | **Piper** `ar_JO-kareem-medium` / `en_US-lessac-medium` (MIT, CPU) *(changed in Phase 1, see §12)* | **Chatterbox Multilingual** (MIT), expressive mode, WER-gated | XTTS-v2 (non-commercial), ElevenLabs, Amazon Polly |
 | STT / alignment QA | **faster-whisper** `small`/`medium` (MIT) | WhisperX (BSD) | Montreal Forced Aligner (documented only) |
 | Composition | **FFmpeg full build** (gyan.dev, with libass + HarfBuzz) | MoviePy | Remotion (documented only) |
-| Stock media | **Pexels API**, **Pixabay API** | Openverse, Wikimedia Commons | Getty/Shutterstock (paid; documented only) |
+| Stock media | **Pexels API**, **Pixabay API** (code ready; no keys yet, see §12) | **Openverse** (photos), **Wikimedia Commons** (video): keyless, used in Phase 4 | Getty/Shutterstock (paid; documented only) |
 | Music/SFX | Pixabay Music/SFX, Freesound CC0 | YouTube Audio Library (check terms) | — |
 | Arabic font | Noto Naskh Arabic / Amiri (OFL) | Cairo (OFL) | — |
 
@@ -101,12 +101,12 @@ grids-ai-cinematic-engine/
 ├─ bench/smoke.py             ← Phase 1 smoke tests → bench/results.jsonl
 ├─ .env.example               ← PEXELS_API_KEY=, PIXABAY_API_KEY=
 ├─ .gitignore                 ← .env, outputs/, models/, cache/
-├─ config.yaml                ← model names, endpoints, resolution, thresholds, max_ai_clips
+├─ config.yaml                ← mode, max_ai_clips, rerank/QA thresholds, allow_share_alike
 ├─ engine/
 │  ├─ schema.py               ← Pydantic: Analysis, Character, Scene, Storyboard
 │  ├─ analyze.py              ← LLM calls + system prompts (Arabic-aware)
 │  ├─ router.py               ← per-scene mode selection
-│  ├─ retrieve.py             ← Pexels/Pixabay search, SigLIP rerank, cache, licence tracking
+│  ├─ retrieve.py             ← Pexels/Pixabay/Commons/Openverse search, SigLIP rerank + not-footage filter, cache, licences, QA
 │  ├─ generate.py             ← ComfyUI client: T2I, T2V, I2V; unload/free
 │  ├─ voice.py                ← TTS per scene, durations, Whisper QA
 │  ├─ subtitles.py            ← SRT / VTT / ASS writers, Arabic line-wrapping
@@ -115,7 +115,7 @@ grids-ai-cinematic-engine/
 ├─ api.py                     ← FastAPI
 ├─ app.py                     ← Gradio UI
 ├─ comfy_workflows/           ← API-format JSON: t2i_sdxl.json, t2i_ipadapter.json, t2v_wan.json, i2v.json
-├─ notebooks/                 ← 01_llm_arabic_eval, 02_video_models_bench, 03_consistency_i2v
+├─ notebooks/                 ← 01_llm_arabic_eval, 02_video_models_bench, 03_consistency_i2v, 04_retrieval_rerank
 ├─ samples/
 │  ├─ inputs/                 ← 01_fisherman_ar.txt … 06_character.txt
 │  └─ storyboards/            ← generated storyboard JSONs (committed)
@@ -274,9 +274,9 @@ grids-ai-cinematic-engine/
 3. QA pass: SigLIP-score every final visual (AI or stock) against the scene prompt and flag scenes below the threshold for regeneration.
 
 **✅ Checkpoint C4 — Retrieval & routing**
-- [ ] For Sample 03 (water cycle), every scene gets a relevant stock asset or a justified AI fallback, checked by eye
-- [ ] At least one irrelevant keyword hit is **shown being rejected** by the reranker (screenshot or log for the report)
-- [ ] Licence and provider recorded for every stock asset
+- [x] For Sample 03 (water cycle), every scene gets a relevant stock asset or a justified AI fallback, checked by eye (`docs/MODEL_COMPARISON.md` §5.8)
+- [x] At least one irrelevant keyword hit is **shown being rejected** by the reranker (`docs/img/rerank_03_water_cycle_ar.jpg`, `bench/rerank_rejected_03.txt`)
+- [x] Licence and provider recorded for every stock asset (`license`, `provider`, `author`, `source_url` in `outputs/<job>/storyboard.json`)
 - [ ] Commit `checkpoint: C4 retrieval`
 **Fallback:** if Pixabay API approval is pending, use Pexels only and document Pixabay.
 
@@ -489,6 +489,17 @@ uvicorn api:app --port 8000                                    # API → http://
 | 2026-12-01 | Overnight render #2 = all recurring-character scenes of Samples 01, 04, 06 (keyframe→I2V), rendered in the daytime (~55 min of GPU) | The router isn't built, but its rule 1 already sends these scenes to `ai_image_i2v`; non-character scenes wait for the Phase 4 stock score | 3 |
 | 2026-12-01 | Phase 4 QA must SigLIP-score the **first, middle and last** frames of AI clips (not just one) | Sample 01 S02 drifted off the subject only at the end of the clip (last-frame score 0.089 vs ≥0.124 earlier) | 3 |
 | 2026-12-01 | `engine/retrieve.py` started in Phase 3 with the SigLIP scorer only; `sentencepiece` added to requirements | Needed for the best-of-4 pick and QA; transformers 5 won't load the SigLIP tokenizer without sentencepiece | 3 |
+| 2026-12-01 | **Stock providers: Wikimedia Commons (video) + Openverse (photos), keyless.** Pexels/Pixabay code kept and auto-enabled by keys in `.env` | Pexels has paused new API keys; Pixabay's key page was rate-limited. README §3 lists both as fallbacks. **Plan deviation** | 4 |
+| 2026-12-01 | CC BY-SA stock allowed by default, flagged per asset; `allow_share_alike: false` drops it | Most Commons video is BY-SA; ShareAlike would make the final video BY-SA, which a commercial product may not want | 4 |
+| 2026-12-01 | **`rerank_threshold` 0.04** (not 0.10); scene text stays description + full prompt | 20 hand-labelled pairs: AUC 0.75 (best of 4 text formulations); 0.04 = 0.90 accuracy with 0 wrong accepts; 0.10 rejected everything (`notebooks/04`) | 4 |
+| 2026-12-01 | Separate `qa_threshold_ai` 0.10 for AI visuals; stock QA uses 0.04 | AI visuals are scored against their own prompt and run higher; 0.04 would pass the drifted I2V clip (0.088) | 4 |
+| 2026-12-01 | Zero-shot SigLIP **not-footage filter** (game capture / map / satellite / chart / slide vs real photo) | Free libraries return 0 A.D. gameplay (0.072 for "ancient Arab city") and NASA visualisations that outscore real photos; the filter dropped ~25% of candidates and none of the labelled relevant ones | 4 |
+| 2026-12-01 | Two-pass rerank (one frame for all, extra frames for the top 6 videos); a host that keeps answering 429 is skipped for the rest of the run | Keeps request bursts small; `upload.wikimedia.org` throttles bursts | 4 |
+| 2026-12-01 | HTTP User-Agent carries a contact URL (the project repo; `HTTP_USER_AGENT` in `.env` overrides) | Wikimedia UA policy: the anonymous UA got HTTP 429 on every media file; the same file with the contact UA got 200 (A/B tested) | 4 |
+| 2026-12-01 | **Stock picks are QA'd on the downloaded file**; on failure the router tries the next candidate (≤3 tries), then falls back to AI | Thumbnail scores flattered wrong clips: a frozen drop and a 1951 newsreel passed rerank, then scored 0.009/0.004 on their real frames | 4 |
+| 2026-12-01 | Not-footage **title blocklist** (gameplay, simulation, visualization, animation, render, screenshot, infographic, diagram) on top of the SigLIP check | SigLIP rated a top-down 0 A.D. game capture as a real photo, and it was picked for Sample 02 S06 | 4 |
+| 2026-12-01 | Assets already used in the job are **excluded** (not just penalised); a passing video beats a better-scoring photo; aspect band 1.25–2.4 for 16:9 | No repeats guaranteed; motion is more cinematic; Openverse "wide" returned 5:1 panoramas that would be cropped away | 4 |
+| 2026-12-01 | "Recurring character" = appears in 2+ scenes; `max_ai_clips` counts T2V clips only | Single-appearance characters can come from stock. Open issue: Sample 05's worker bee recurs in ~30 scenes, so all of them would go to I2V; revisit in Phase 8 | 4 |
 
 ## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*
 - WhisperX word-level karaoke subtitles

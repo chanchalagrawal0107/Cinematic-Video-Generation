@@ -1,0 +1,7 @@
+# Engine settings (README §4). Model endpoints stay in .env (COMFY_URL, OLLAMA_URL).
+mode: hybrid            # hybrid (Mode C, default) | stock_only (B) | all_ai (A) | i2v_only (D)
+max_ai_clips: 2         # text-to-video clips per video in hybrid mode (~11 min each on the RTX 3050)
+rerank_threshold: 0.04  # stock: SigLIP cosine vs description+prompt; 20 hand-labelled pairs → 0 wrong accepts (notebooks/04)
+qa_threshold_ai: 0.10   # AI clips score higher vs their own prompt: good I2V clips 0.12-0.17, a drifted one 0.088 (Phase 3)
+results_per_query: 10   # per provider, per media type, per search query
+allow_share_alike: true # CC BY-SA stock (most Wikimedia video) is allowed but makes the final video BY-SA; false = drop it
