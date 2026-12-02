@@ -5,3 +5,17 @@ rerank_threshold: 0.04  # stock: SigLIP cosine vs description+prompt; 20 hand-la
 qa_threshold_ai: 0.10   # AI clips score higher vs their own prompt: good I2V clips 0.12-0.17, a drifted one 0.088 (Phase 3)
 results_per_query: 10   # per provider, per media type, per search query
 allow_share_alike: true # CC BY-SA stock (most Wikimedia video) is allowed but makes the final video BY-SA; false = drop it
+
+# Phase 5: voice + subtitles
+voice: {ar: ar_JO-kareem-medium, en: en_US-lessac-medium}   # Piper voices in models/piper (auto-downloaded)
+voice_speed: 1.0        # >1 faster (Piper length_scale = 1/speed)
+pronunciation:          # replaced in the TTS input only; subtitles keep the original spelling
+  ar: {}
+  en: {}
+subtitles:
+  font: {ar: Noto Naskh Arabic, en: Arial}   # Noto Naskh ships in assets/fonts (OFL)
+  size: 52              # px at the 720-px side (Naskh has a small x-height; 40 read too small)
+  color: "&H00FFFFFF"   # ASS &HAABBGGRR
+  box: "&H80000000"     # semi-transparent black box
+  alignment: 2          # numpad layout: 2 = bottom centre
+  margin_v: 40

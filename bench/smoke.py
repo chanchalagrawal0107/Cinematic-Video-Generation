@@ -5,12 +5,10 @@ Usage (project venv, ComfyUI running for the video/image tests):
 Appends one JSON line per test to bench/results.jsonl; outputs go to bench/out/.
 """
 import json
-import re
 import subprocess
 import sys
 import threading
 import time
-import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -109,31 +107,7 @@ def ltx_i2v(frames=49, steps=8):
 
 # ---------- speech ----------
 
-def _norm(s):
-    s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))  # strip tashkeel
-    s = s.translate(str.maketrans("أإآىة", "ااايه")).lower()
-    return re.sub(r"[^\w\s]", " ", s).split()
-
-
-def wer(ref, hyp):
-    r, h = _norm(ref), _norm(hyp)
-    d = list(range(len(h) + 1))
-    for i, rw in enumerate(r, 1):
-        prev, d[0] = d[0], i
-        for j, hw in enumerate(h, 1):
-            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (rw != hw))
-    return round(d[-1] / max(len(r), 1), 3)
-
-
-_whisper = None
-
-
-def transcribe(wav, lang):
-    global _whisper
-    from faster_whisper import WhisperModel
-    _whisper = _whisper or WhisperModel("medium", device="cuda", compute_type="int8_float16")
-    segs, _ = _whisper.transcribe(str(wav), language=lang)
-    return " ".join(s.text for s in segs).strip()
+from engine.voice import transcribe, wer  # noqa: E402  (moved to the engine in Phase 5)
 
 
 def tts():

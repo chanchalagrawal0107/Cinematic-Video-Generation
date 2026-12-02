@@ -6,6 +6,7 @@ chatterbox-tts==0.1.7
 setuptools<81            # resemble-perth (chatterbox watermarker) imports pkg_resources
 piper-tts
 faster-whisper
+num2words                # digits → words before TTS (Arabic + English)
 fastapi
 uvicorn
 requests

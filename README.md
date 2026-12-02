@@ -98,7 +98,7 @@ grids-ai-cinematic-engine/
 ├─ README.md                  ← this plan (single source of truth)
 ├─ requirements.txt
 ├─ setup_models.sh            ← resumable download of all ComfyUI model weights
-├─ bench/smoke.py             ← Phase 1 smoke tests → bench/results.jsonl
+├─ bench/smoke.py             ← Phase 1 smoke tests → bench/results.jsonl (phase3/4/5.py: per-phase evidence)
 ├─ .env.example               ← PEXELS_API_KEY=, PIXABAY_API_KEY=
 ├─ .gitignore                 ← .env, outputs/, models/, cache/
 ├─ config.yaml                ← mode, max_ai_clips, rerank/QA thresholds, allow_share_alike
@@ -234,7 +234,7 @@ grids-ai-cinematic-engine/
 - [x] The Sample 01 analysis contains **all 9 expected elements** from PDF §3.1
 - [x] The Sample 02 output has `speculative_notes` filled in
 - [x] The Sample 03 scenes follow evaporation → condensation → clouds → rain → return to rivers, in order
-- [ ] Commit `checkpoint: C2 storyboard` (user)
+- [x] Commit `checkpoint: C2 storyboard` (user)
 **Fallback:** if Qwen3-8B JSON fails more than 20% of the time, use the Ollama `format` schema with a smaller per-call scope (one scene per call). If the Arabic analysis is poor, try ALLaM-7B or Qwen3-14B Q3 (slow, offloaded) for analysis only.
 
 ---
@@ -254,7 +254,7 @@ grids-ai-cinematic-engine/
 - [x] `t2i`, `t2v` and `i2v` are callable from Python with no manual ComfyUI clicks (`engine/generate.py`; CLI `python -m engine.generate <storyboard.json>`)
 - [x] Sample 06: three clips of the same character, contact sheet saved (`docs/img/consistency_06.jpg`), observed limits written down (`docs/MODEL_COMPARISON.md` §5.5)
 - [x] Prompt-study grid saved (`docs/img/prompt_study.jpg`, findings in §5.6)
-- [ ] Commit `checkpoint: C3 generation`
+- [x] Commit `checkpoint: C3 generation`
 **Fallback:** if IP-Adapter drifts too much, use one keyframe plus I2V with three different camera/motion prompts and last-frame chaining. If I2V is too slow, use the keyframe with a Ken Burns effect (in Phase 6) and keep one real I2V clip for the demo.
 
 ---
@@ -277,7 +277,7 @@ grids-ai-cinematic-engine/
 - [x] For Sample 03 (water cycle), every scene gets a relevant stock asset or a justified AI fallback, checked by eye (`docs/MODEL_COMPARISON.md` §5.8)
 - [x] At least one irrelevant keyword hit is **shown being rejected** by the reranker (`docs/img/rerank_03_water_cycle_ar.jpg`, `bench/rerank_rejected_03.txt`)
 - [x] Licence and provider recorded for every stock asset (`license`, `provider`, `author`, `source_url` in `outputs/<job>/storyboard.json`)
-- [ ] Commit `checkpoint: C4 retrieval`
+- [x] Commit `checkpoint: C4 retrieval`
 **Fallback:** if Pixabay API approval is pending, use Pexels only and document Pixabay.
 
 ---
@@ -294,9 +294,9 @@ grids-ai-cinematic-engine/
    - Second-language subtitles (PDF §7.4): an optional LLM translation of the subtitles → second SRT/VTT, covering the Arabic-narration-with-English-subtitles combination and the reverse.
 
 **✅ Checkpoint C5 — Audio & subs**
-- [ ] Sample 01 Arabic narration is natural enough, with the WER recorded
-- [ ] SRT, VTT and ASS files render correctly (the Arabic is connected and RTL, verified in VLC and in a burned frame)
-- [ ] Commit `checkpoint: C5 voice-subs`
+- [x] Sample 01 Arabic narration is natural enough, with the WER recorded (WER **0.082**, `outputs/01_fisherman_ar/narration.wav`; tashkeel study in `docs/MODEL_COMPARISON.md` §5.9)
+- [x] SRT, VTT and ASS files render correctly (the Arabic is connected and RTL: burned frame ✓ `docs/img/subs_01_fisherman_ar_burned.jpg`; VLC soft-sub ✓ 2026-12-02, test file `outputs/01_fisherman_ar/subs_test.mkv`)
+- [x] Commit `checkpoint: C5 voice-subs`
 **Fallback:** if Chatterbox Arabic quality is poor or it uses too much VRAM, switch to Piper Arabic (CPU) and document the quality gap against an ElevenLabs sample.
 
 ---
@@ -500,6 +500,10 @@ uvicorn api:app --port 8000                                    # API → http://
 | 2026-12-01 | Not-footage **title blocklist** (gameplay, simulation, visualization, animation, render, screenshot, infographic, diagram) on top of the SigLIP check | SigLIP rated a top-down 0 A.D. game capture as a real photo, and it was picked for Sample 02 S06 | 4 |
 | 2026-12-01 | Assets already used in the job are **excluded** (not just penalised); a passing video beats a better-scoring photo; aspect band 1.25–2.4 for 16:9 | No repeats guaranteed; motion is more cinematic; Openverse "wide" returned 5:1 panoramas that would be cropped away | 4 |
 | 2026-12-01 | "Recurring character" = appears in 2+ scenes; `max_ai_clips` counts T2V clips only | Single-appearance characters can come from stock. Open issue: Sample 05's worker bee recurs in ~30 scenes, so all of them would go to I2V; revisit in Phase 8 | 4 |
+| 2026-12-02 | Phase 5 narration = **Piper with its built-in tashkeel on**; Chatterbox expressive mode not built | No diacritics: WER 0.37–0.43; Piper's libtashkeel: 0.00–0.10, as good as hand tashkeel (§5.9). Chatterbox lost the Phase 1 WER test | 5 |
+| 2026-12-02 | Timeline contract: scene k starts at the sum of the earlier `duration_s`; narration starts 0.2 s in; narrated scene = max(audio + 0.4 s, `--min-scene`, default 5 s). Phase 6 must keep total length = sum of durations (pad clips by the xfade overlap) | Subtitles and `narration.wav` are timed to this; compose must not shift it | 5 |
+| 2026-12-02 | WER/Whisper helpers moved from `bench/smoke.py` to `engine/voice.py`; `num2words` added for digits → words | The engine needs the QA; one copy | 5 |
+| 2026-12-02 | Subtitle font Noto Naskh Arabic (OFL, `assets/fonts/`) at size 52; English uses Arial | libass loads it via `fontsdir`; 40 px read too small | 5 |
 
 ## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*
 - WhisperX word-level karaoke subtitles

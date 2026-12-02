@@ -304,6 +304,28 @@ AI visuals keep a separate QA threshold of **0.10**, because they are scored aga
 3. **SigLIP-base doesn't see period or culture.** Modern markets pass for an "ancient souk". Historical scenes need period words in the scored text, or a stronger scorer.
 4. **The 20-pair calibration is small (4 positives).** Two wrong videos (frozen drop, flood newsreel) passed the 0.04 rerank on their thumbnails. The QA gate on the downloaded file is what caught them. In this run no Sample 01–03 scene ended up with stock video: every Commons video that passed rerank failed QA. The positive path is shown by the beach smoke test.
 
+### 5.9 Narration and subtitles: Phase 5 `[M]`
+
+**Diacritics (tashkeel) vs intelligibility.** Piper's Arabic voice runs its own diacritizer (libtashkeel) before espeak-ng. The full Sample 01–03 texts were each synthesized 2× per setting (Piper samples noise), transcribed with faster-whisper-medium, and scored by WER with diacritics stripped on both sides (`bench/phase5.py tashkeel` → `bench/results.jsonl`, `test: tts_ar_tashkeel`).
+
+| Input | Piper tashkeel | S01 fisherman | S02 souk | S03 water cycle |
+|---|---|---|---|---|
+| plain text | **on (default)** | **0.041 / 0.102** | **0.000 / 0.049** | **0.061 / 0.061** |
+| plain text | off | 0.408 / 0.429 | 0.415 / 0.415 | 0.367 / 0.388 |
+| hand-diacritized (full tashkeel) | off | 0.102 / 0.122 | — | — |
+| hand-diacritized (full tashkeel) | on | 0.061 / 0.061 | — | — |
+
+Findings: without diacritics espeak-ng guesses the vowels and about 40% of words are misheard. The automatic diacritizer gets within noise of hand-written tashkeel, so the pipeline keeps it on and doesn't ask the LLM to diacritize. Hand tashkeel isn't better because Whisper's remaining errors are in consonants (خرج→فرج, الشمس→الشنس), which diacritics don't change. The `pronunciation` map in `config.yaml` (replaced in the TTS input only) is the fix for a specific name or place that's still misread; no sample needed one.
+
+**Pipeline run (`python -m engine.voice`).**
+
+| Sample | Narration WER | Duration (planned → voiced) | TTS time (CPU) | Whisper QA time |
+|---|---|---|---|---|
+| 01 fisherman (AR) | 0.082 | 46.1 → 37.1 s | 4.5 s | 18.7 s (incl. model load) |
+| 04 explorer (EN), `--min-scene 9` | 0.000 | 30.0 → 30.0 s | 1.3 s | 7.8 s |
+
+**Subtitles.** Lines of ≤42 characters (28 for 9:16), balanced, 2 per cue, timed by character share of the scene's real audio. Arabic lines start with RLM. libass (FFmpeg 9.1, HarfBuzz shaper) renders Noto Naskh Arabic connected and right-to-left, with trailing punctuation on the left (`docs/img/subs_01_fisherman_ar_burned.jpg`). Size 40 (at 720 px) read too small for Naskh's x-height, so it's now 52.
+
 ---
 
 ## 6. Decision

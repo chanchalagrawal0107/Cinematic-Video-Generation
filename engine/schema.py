@@ -111,4 +111,5 @@ class Storyboard(BaseModel):
     scenes: list[Scene]
     estimated_duration_s: float
     llm: str
+    narration_wer: Optional[float] = None  # Whisper transcript of narration.wav vs the narration text (Phase 5 QA)
     timings_s: dict[str, float] = {}
