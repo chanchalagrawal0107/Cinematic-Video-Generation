@@ -19,3 +19,9 @@ subtitles:
   box: "&H80000000"     # semi-transparent black box
   alignment: 2          # numpad layout: 2 = bottom centre
   margin_v: 40
+  label_size: 20        # corner source tag (AI-generated / Stock), burned in by compose
+
+# Phase 6: composition
+music: assets/music/komiku_balance.ogg   # CC0 (assets/music/LICENSE.txt); empty = no music bed
+music_volume: 0.25      # bed level before ducking (the track's mean is -22 dBFS)
+transition_s: 0.5       # xfade length for fade / dissolve / wipe; "cut" is one frame

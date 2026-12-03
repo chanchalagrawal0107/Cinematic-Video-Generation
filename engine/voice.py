@@ -10,6 +10,7 @@ CLI: python -m engine.voice outputs/01_fisherman_ar/storyboard.json [--speed 1.0
      → outputs/<job>/audio/S01.wav…, narration.wav, subs.srt/.vtt/.ass; durations + narration_wer in storyboard.json
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -72,11 +73,15 @@ def starts(sb):
     return out
 
 
-def voice(sb, job_dir, speed=None, min_scene_s=MIN_SCENE_S, tashkeel=True):
-    """TTS every narrated scene, fit scene durations to the real audio, write the narration track."""
+def voice(sb, job_dir, speed=None, min_scene_s=MIN_SCENE_S, tashkeel=True, redo=None):
+    """TTS every narrated scene (redo: only these scene ids; the rest keep their audio), fit scene durations to the
+    real audio, write the narration track."""
     speed = speed or CFG.get("voice_speed", 1.0)
     for s in sb.scenes:
         if not s.narration:
+            s.audio_path = None
+            continue
+        if redo is not None and s.id not in redo and s.audio_path and Path(s.audio_path).exists():
             continue
         wav = job_dir / "audio" / f"{s.id}.wav"
         secs = synth(s.narration, sb.language, wav, speed, tashkeel)
@@ -127,13 +132,15 @@ def wer(ref, hyp):
 _whisper = None
 
 
-def transcribe(wav, lang):
+def transcribe(wav, lang, word_times=False):
+    """Whisper transcript; word_times=True also returns [(word, start_s, end_s)] (subtitle timing, Phase 6)."""
     global _whisper
     import torch  # noqa: F401  puts torch/lib (cuBLAS, cuDNN) on the DLL path; CTranslate2 can't find them otherwise
     from faster_whisper import WhisperModel
     _whisper = _whisper or WhisperModel("medium", device="cuda", compute_type="int8_float16")
-    segs, _ = _whisper.transcribe(str(wav), language=lang)
-    return " ".join(s.text for s in segs).strip()
+    segs = list(_whisper.transcribe(str(wav), language=lang, word_timestamps=word_times)[0])
+    text = " ".join(s.text for s in segs).strip()
+    return (text, [(w.word.strip(), round(w.start, 3), round(w.end, 3)) for s in segs for w in s.words]) if word_times else text
 
 
 def free_whisper():
@@ -142,8 +149,10 @@ def free_whisper():
 
 
 def qa(sb, narration_wav):
-    hyp = transcribe(narration_wav, sb.language)
+    """WER of the narration track; the same pass saves Whisper's word times to words.json for subtitle timing."""
+    hyp, words = transcribe(narration_wav, sb.language, word_times=True)
     sb.narration_wer = wer(" ".join(s.narration for s in sb.scenes), hyp)
+    Path(narration_wav).with_name("words.json").write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
     return hyp
 
 

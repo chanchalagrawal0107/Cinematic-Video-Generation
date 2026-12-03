@@ -98,6 +98,7 @@ class Scene(ScenePlan):
     qa_passed: Optional[bool] = None
     asset_path: Optional[str] = None
     audio_path: Optional[str] = None
+    seed: Optional[int] = None  # AI render seed; set (and bumped) by scene regeneration
 
 
 class Storyboard(BaseModel):

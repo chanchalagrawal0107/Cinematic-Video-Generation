@@ -172,22 +172,25 @@ def chain_plan(scenes, chars, chain="auto"):
     return plan
 
 
-def character_scenes(sb, job_dir, frames=49, motion="low", chain="auto", weight=0.6, start_at=0.2):
+def character_scenes(sb, job_dir, frames=49, motion="low", chain="auto", weight=0.6, start_at=0.2, ids=None):
     """Every scene with a recurring character → keyframe (SDXL + IP-Adapter from the character reference, same bible
     and seed family) → low-motion I2V clip. Fills the scene's asset fields; returns {step: seconds}.
     start_at 0.2: from step 0 IP-Adapter copies the reference photo itself (studio backdrop, pose) instead of the scene.
 
     chain="auto": a scene that directly follows one with the same location and cast starts from that clip's last
     frame instead of a new keyframe (continuity). chain="all": every character scene after the first does
-    (README fallback when IP-Adapter drifts).
+    (README fallback when IP-Adapter drifts). ids: render only these scenes (the others keep their clips).
     """
     job_dir = Path(job_dir)
     chars = {c.id: c for c in sb.characters}
     timings = {}
     plan = chain_plan(sb.scenes, chars, chain)
+    todo = [(s, ch) for s, ch in plan if ids is None or s.id in ids]
+    seed = {s.id: s.seed if s.seed is not None else chars[next(c for c in s.characters if c in chars)].seed + sb.scenes.index(s)
+            for s, _ in plan}
     neg = {s.id: negative(s.negative_prompt, sb.style) for s, _ in plan}
 
-    for cid in dict.fromkeys(c for s, _ in plan for c in s.characters if c in chars):
+    for cid in dict.fromkeys(c for s, _ in todo for c in s.characters if c in chars):
         c = chars[cid]
         if (job_dir / f"char_{cid}.png").exists():  # already made, or hand-picked from ref/ to override SigLIP
             c.reference_image = str(job_dir / f"char_{cid}.png")
@@ -199,29 +202,59 @@ def character_scenes(sb, job_dir, frames=49, motion="low", chain="auto", weight=
     # Two passes so each model loads once: all keyframes (SDXL), then all clips (Wan).
     w, h = IMG_SIZE[sb.aspect_ratio]
     keyframes = {}
-    for s, chained in plan:
+    for s, chained in todo:
         if chained:
             continue
         # ponytail: one IP-Adapter reference per keyframe (the scene's first character); 2+ characters need attention masks
         c = chars[next(c for c in s.characters if c in chars)]
         t0 = time.time()
         keyframes[s.id] = t2i_ref(s.prompt, c.reference_image, job_dir / f"keyframe_{s.id}.png", neg[s.id],
-                                  c.seed + sb.scenes.index(s), w, h, weight, start_at)
+                                  seed[s.id], w, h, weight, start_at)
         timings[f"keyframe_{s.id}"] = round(time.time() - t0, 1)
     free()
 
     vw, vh = VID_SIZE[sb.aspect_ratio]
     clip = None
     for s, chained in plan:
-        c = chars[next(c for c in s.characters if c in chars)]
+        if ids is not None and s.id not in ids:  # kept as is; still the chain source for the next scene
+            clip = s.asset_path and Path(s.asset_path)
+            continue
         t0 = time.time()
         clip = i2v(last_frame(clip) if chained else keyframes[s.id], s.prompt, job_dir / "clips" / f"{s.id}.mp4", frames,
-                   motion, neg[s.id], c.seed + sb.scenes.index(s), vw, vh)
+                   motion, neg[s.id], seed[s.id], vw, vh)
         timings[f"i2v_{s.id}"] = round(time.time() - t0, 1)
         s.asset_path, s.source_type = str(clip), "ai_image_i2v"
         s.provider = "sdxl-1.0+ip-adapter-plus -> wan2.2-ti2v-5b-q4" + (" (chained from previous clip)" if chained else "")
         s.license = "AI-generated (SDXL OpenRAIL++, Wan2.2 Apache-2.0)"
     free()
+    return timings
+
+
+def render_missing(sb, job_dir, ids=None):
+    """Render every AI-routed scene without a visual on disk (or the scenes in ids): SDXL stills for Ken Burns, then
+    keyframe→I2V for character scenes, then Wan2.1 T2V. Grouped by model so each one loads once. Returns {step: seconds}."""
+    import zlib
+    job_dir, timings = Path(job_dir), {}
+    todo = [s for s in sb.scenes if (s.source_type or "").startswith("ai")
+            and (s.id in ids if ids is not None else not (s.asset_path and Path(s.asset_path).exists()))]
+    seed = {s.id: s.seed if s.seed is not None else zlib.crc32(f"{sb.job_id}/{s.id}".encode()) % 2**31 for s in todo}
+    for s in [s for s in todo if s.source_type == "ai_image_kenburns"]:
+        t0 = time.time()
+        s.asset_path = str(t2i(s.prompt, job_dir / "images" / f"{s.id}.png", negative(s.negative_prompt, sb.style),
+                               seed[s.id], *IMG_SIZE[sb.aspect_ratio]))
+        s.provider, s.license = "sdxl-1.0 (Ken Burns)", "AI-generated (SDXL OpenRAIL++)"
+        timings[f"t2i_{s.id}"] = round(time.time() - t0, 1)
+    if i2v_ids := {s.id for s in todo if s.source_type == "ai_image_i2v"}:
+        free()
+        timings |= character_scenes(sb, job_dir, ids=i2v_ids)
+    for s in [s for s in todo if s.source_type == "ai_video"]:
+        t0 = time.time()
+        s.asset_path = str(t2v(s.prompt, job_dir / "clips" / f"{s.id}.mp4", negative(s.negative_prompt, sb.style),
+                               seed[s.id], 49, *VID_SIZE[sb.aspect_ratio]))
+        s.provider, s.license = "wan2.1-t2v-1.3b", "AI-generated (Wan2.1 Apache-2.0)"
+        timings[f"t2v_{s.id}"] = round(time.time() - t0, 1)
+    if todo:
+        free()
     return timings
 
 

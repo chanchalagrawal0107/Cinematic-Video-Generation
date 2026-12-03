@@ -311,9 +311,9 @@ grids-ai-cinematic-engine/
 2. `engine/pipeline.py`: `run(text, settings) → job_id`, running analyze → route → retrieve/generate → QA → voice → subtitles → compose, with each stage's timing written to `outputs/<job>/timings.json` (this feeds the cost report). Plus `regenerate_scene(job_id, scene_id, overrides)`, which re-runs only that scene's visual or voice and then re-composes.
 
 **✅ Checkpoint C6 — END-TO-END MILESTONE (the most important checkpoint)**
-- [ ] `python -m engine.pipeline samples/inputs/01_fisherman_ar.txt` → a 30–45 s MP4 with no manual steps
-- [ ] It has visuals that match the meaning, an Arabic voice, synced Arabic subtitles, ducked music, transitions and labels
-- [ ] Regenerating one scene works without redoing the others
+- [x] `python -m engine.pipeline samples/inputs/01_fisherman_ar.txt` → a 30–45 s MP4 with no manual steps (`outputs/01_fisherman_ar/final_16x9.mp4`, 37.1 s; the run resumed the Phase 4 storyboard and rendered the missing S06 T2V in 611 s; −16.1 LUFS measured)
+- [ ] It has visuals that match the meaning, an Arabic voice, synced Arabic subtitles, ducked music, transitions and labels (frames checked ✓; **user to watch and listen**, especially the music dipping under the voice)
+- [x] Regenerating one scene works without redoing the others (`--regenerate 01_fisherman_ar S04`: 35 s, new stock pick; every other scene's visual and audio is byte-identical. `--narration … --voice-only` re-voices only that scene)
 - [ ] Commit `checkpoint: C6 end-to-end` and tag it `v0.1`
 **Fallback:** if `xfade` chains fail, use the concat demuxer with hard cuts plus `fade` in and out per scene. Ship first, polish later.
 
@@ -504,10 +504,19 @@ uvicorn api:app --port 8000                                    # API → http://
 | 2026-12-02 | Timeline contract: scene k starts at the sum of the earlier `duration_s`; narration starts 0.2 s in; narrated scene = max(audio + 0.4 s, `--min-scene`, default 5 s). Phase 6 must keep total length = sum of durations (pad clips by the xfade overlap) | Subtitles and `narration.wav` are timed to this; compose must not shift it | 5 |
 | 2026-12-02 | WER/Whisper helpers moved from `bench/smoke.py` to `engine/voice.py`; `num2words` added for digits → words | The engine needs the QA; one copy | 5 |
 | 2026-12-02 | Subtitle font Noto Naskh Arabic (OFL, `assets/fonts/`) at size 52; English uses Arial | libass loads it via `fontsdir`; 40 px read too small | 5 |
+| 2026-12-03 | Client clarifications: "animated video" = **moving video** (not a cartoon style); HeyGen and Jogg are **reference only** (no avatar or lip-sync feature); scenes stay **phrase-level** with subtitles timed to the spoken words | Client feedback after reviewing Pictory / HeyGen / Jogg | 6 |
+| 2026-12-03 | **Word-timed subtitles:** cue boundaries inside a scene sit in the pause between the real spoken words (faster-whisper `word_timestamps`, taken from the existing WER pass → `words.json`); character-count split stays as the fallback. Cues are balanced before line-wrapping | The client's main ask is voice ↔ subtitle ↔ scene sync. No extra model and no extra pass; it also removed one-word orphan cues | 6 |
+| 2026-12-03 | Music bed: Komiku "Balance" (**CC0**, Wikimedia Commons / FMA, `assets/music/LICENSE.txt`), volume 0.25, `sidechaincompress` under the narration, `loudnorm` −16 LUFS | First CC0 instrumental found that fits a calm documentary tone; swap it in `config.yaml` | 6 |
+| 2026-12-03 | AI/stock corner labels are burned in through the **same ASS file** as the subtitles (a `Label` style), not `drawtext`; the soft track in the MP4 is the SRT | One libass pass, no Windows font-path escaping for `drawtext` | 6 |
+| 2026-12-03 | Compose pads every clip but the last by its transition length (0.5 s xfade; `cut` = 1 frame), so xfade offset k = start of scene k and the video length = Σ `duration_s` = narration length | Keeps the Phase 5 timeline contract: voice, subtitles and pictures can't drift apart | 6 |
+| 2026-12-03 | 9:16 / 1:1 exports (`--export`) are **centre crops** of the scenes; for a real vertical or square video, run the pipeline with `--aspect 9:16` so SDXL and Wan render in that shape | Measured: the 1:1 crop of Sample 01 S02 cuts the fisherman out of frame. Smart (subject-aware) cropping → Parking Lot | 6 |
+| 2026-12-03 | Wan2.1 S06 (birds over a golden sea) scores SigLIP 0.0905 < `qa_threshold_ai` 0.10, yet matches the text by eye; it is kept and flagged, not auto-re-rendered. A regenerated stock S04 (0.064, passed) was a dark night shot, worse than the original golden one | SigLIP-base misses colour and time-of-day details; the threshold flags scenes for human review, it doesn't decide alone. Revisit with the Phase 8 benchmarks | 6 |
+| 2026-12-03 | `Scene.seed` added: regenerating an AI scene bumps it (same prompt + same seed = the same picture); regenerating a stock scene re-ranks with its current pick and every other scene's excluded | Scene-level regeneration has to produce something different without touching other scenes | 6 |
 
 ## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*
 - WhisperX word-level karaoke subtitles
 - LoRA per recurring character
 - Remotion templates for titles
 - RIFE frame interpolation for smoother stretched clips
+- Subject-aware cropping for the 9:16 / 1:1 exports (keep the character in frame)
 - Docker image build and cloud deploy

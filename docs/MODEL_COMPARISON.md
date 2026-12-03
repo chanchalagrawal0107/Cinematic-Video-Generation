@@ -89,6 +89,8 @@ Sources: see §7.
 - **Semantic (SigLIP) reranking** replaces keyword matching.
 - **Generative fallback:** when stock footage doesn't match, the engine generates it (T2V/I2V).
 
+**HeyGen and Jogg.ai (reference only, client feedback 2026-12-03).** Both are AI-presenter tools: a script is spoken by a lip-synced avatar, with captions and scene templates. We **take** their product lessons: one script drives voice, captions and scene cuts together; captions follow the spoken words; any single scene can be edited and re-rendered without redoing the video. We **don't build** avatars or lip-sync. That is a different product, and the PDF asks for cinematic scenes that illustrate the text. Pricing and Arabic support were not tested (no sign-up); see §7 for the tested platforms.
+
 ---
 
 ## 5. Smoke tests on the RTX 3050 6 GB `[M]`

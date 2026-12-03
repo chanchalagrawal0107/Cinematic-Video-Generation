@@ -32,16 +32,29 @@ def recurring(sb):
     return {c.id for c in sb.characters if n[c.id] >= 2}
 
 
-def route(sb, mode=None, cfg=CFG):
+def stock_key(s):
+    """The retrieval key (provider:kind:id) of a scene's stock pick."""
+    prov, _, sid = s.provider.partition(":")
+    return f"{prov}:{'video' if s.source_type == 'stock_video' else 'photo'}:{sid}"
+
+
+def route(sb, mode=None, cfg=CFG, only=None):
     """Set source_type + route_reason on every scene and download stock winners. Returns the retrieval log:
-    {scene_id: ranked candidates with scores and their original keyword-search position}."""
+    {scene_id: ranked candidates with scores and their original keyword-search position}.
+    only: re-route just these scene ids (scene regeneration); their current stock pick and every other scene's
+    are excluded, and the other scenes' T2V clips count against max_ai_clips."""
     mode = mode or cfg["mode"]
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     thr = cfg["rerank_threshold"]
     max_t2v = {"all_ai": float("inf"), "stock_only": 0}.get(mode, cfg["max_ai_clips"])
     rec, used, t2v, log = recurring(sb), set(), 0, {}
+    if only is not None:
+        used = {stock_key(s) for s in sb.scenes if s.source_type and s.source_type.startswith("stock") and s.provider}
+        t2v = sum(s.source_type == "ai_video" for s in sb.scenes if s.id not in only)
     for s in sb.scenes:
+        if only is not None and s.id not in only:
+            continue
         if s.source_type and s.source_type.startswith("stock"):  # re-route: drop the previous stock pick
             for f in STOCK_FIELDS:
                 setattr(s, f, None)
