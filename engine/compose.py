@@ -11,6 +11,7 @@ and the video lasts sum(duration_s), the length of narration.wav.
 
 CLI: python -m engine.compose outputs/01_fisherman_ar/storyboard.json [--aspect 16:9 9:16 1:1]
 """
+import math
 import os
 import subprocess
 import time
@@ -68,8 +69,8 @@ def ken_burns(move, n, w, h):
 
 
 def normalize(s, out, secs, w, h):
-    """One scene's visual → an exactly secs-long clip at the target size."""
-    n = round(secs * FPS)
+    """One scene's visual → a clip at least secs long (whole frames, rounded up) at the target size."""
+    n = math.ceil(secs * FPS)
     fit = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1"
     if s.source_type in VIDEO:
         src = seconds(s.asset_path)
@@ -101,7 +102,9 @@ def compose(sb, job_dir, aspect=None):
 
     norm = job_dir / f"norm_{tag}"
     norm.mkdir(exist_ok=True)
-    clips = [normalize(s, norm / f"{s.id}.mp4", s.duration_s + overlap(s, i == len(sb.scenes) - 1), w, h)
+    # +2 spare frames: a clip rounded down to whole frames ends before its xfade does, and ffmpeg then silently ends
+    # the whole video there (measured: a 10 s picture under 35 s of audio). Frames after a transition are dropped.
+    clips = [normalize(s, norm / f"{s.id}.mp4", s.duration_s + overlap(s, i == len(sb.scenes) - 1) + 2 / FPS, w, h)
              for i, s in enumerate(sb.scenes)]
 
     labels = [(t, t + s.duration_s, label(s)) for t, s in zip(starts, sb.scenes)]
@@ -137,7 +140,16 @@ def compose(sb, job_dir, aspect=None):
            "-c:v", "libx264", "-preset", "medium", "-crf", 20, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
            "-c:s", "mov_text", "-metadata:s:s:0", f"language={'ara' if sb.language == 'ar' else 'eng'}",
            "-t", f"{total:.3f}", "-movflags", "+faststart", out.name, cwd=job_dir)
+    pic = video_seconds(out)
+    if pic < total - 0.1:
+        raise RuntimeError(f"{out.name}: the picture ends at {pic:.2f} s but the timeline is {total:.2f} s")
     return out
+
+
+def video_seconds(path):
+    """Length of the video stream alone (the container length includes the audio)."""
+    return float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration",
+                                 "-of", "csv=p=0", str(path)], capture_output=True, text=True, check=True).stdout)
 
 
 if __name__ == "__main__":
@@ -153,5 +165,5 @@ if __name__ == "__main__":
         for asp in a.aspect or [sb.aspect_ratio]:
             t0 = time.time()
             out = compose(sb, f.parent, asp)
-            print(f"{out}: {seconds(out):.2f} s (timeline {sum(s.duration_s for s in sb.scenes):.2f} s), "
+            print(f"{out}: picture {video_seconds(out):.2f} s (timeline {sum(s.duration_s for s in sb.scenes):.2f} s), "
                   f"composed in {time.time() - t0:.0f} s")

@@ -6,6 +6,8 @@ hybrid (default), first rule that holds:
   3. text-to-video clips used < max_ai_clips → ai_video         (T2V)
   4. otherwise → ai_image_kenburns                               (one SDXL image + camera move; cheap)
 Modes A/B/C/D = all_ai / stock_only / hybrid / i2v_only (config.yaml `mode`). The reason lands in scene.route_reason.
+fast_demo (live demo, README Phase 7): hybrid with no T2V, and character scenes get a reference keyframe + Ken Burns
+instead of I2V (~30 s per scene instead of ~4.5 min).
 
 CLI: python -m engine.router samples/storyboards/03_water_cycle_ar.json [--mode stock_only]
      → outputs/<job>/storyboard.json (routes, stock assets, QA) + outputs/<job>/retrieval.json (every ranking)
@@ -22,7 +24,7 @@ from engine import retrieve
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
-MODES = ("hybrid", "stock_only", "all_ai", "i2v_only")
+MODES = ("hybrid", "stock_only", "all_ai", "i2v_only", "fast_demo")
 STOCK_FIELDS = ("asset_path", "provider", "license", "author", "source_url", "qa_score", "qa_passed")
 
 
@@ -47,7 +49,7 @@ def route(sb, mode=None, cfg=CFG, only=None):
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     thr = cfg["rerank_threshold"]
-    max_t2v = {"all_ai": float("inf"), "stock_only": 0}.get(mode, cfg["max_ai_clips"])
+    max_t2v = {"all_ai": float("inf"), "stock_only": 0, "fast_demo": 0}.get(mode, cfg["max_ai_clips"])
     rec, used, t2v, log = recurring(sb), set(), 0, {}
     if only is not None:
         used = {stock_key(s) for s in sb.scenes if s.source_type and s.source_type.startswith("stock") and s.provider}
@@ -59,13 +61,17 @@ def route(sb, mode=None, cfg=CFG, only=None):
             for f in STOCK_FIELDS:
                 setattr(s, f, None)
         chars = sorted(rec & set(s.characters))
+        if chars and mode == "fast_demo":
+            s.source_type = "ai_image_kenburns"
+            s.route_reason = f"fast demo, recurring character {', '.join(chars)}: reference keyframe + Ken Burns (no I2V)"
+            continue
         if chars or mode == "i2v_only":
             s.source_type = "ai_image_i2v"
             s.route_reason = (f"recurring character {', '.join(chars)}: keyframe from the character reference + I2V keeps identity"
                               if chars else "mode i2v_only: SDXL keyframe + I2V")
             continue
 
-        ranked = retrieve.rank(s, sb.aspect_ratio, used, cfg["results_per_query"], cfg["allow_share_alike"]) if mode in ("hybrid", "stock_only") else []
+        ranked = retrieve.rank(s, sb.aspect_ratio, used, cfg["results_per_query"], cfg["allow_share_alike"]) if mode in ("hybrid", "stock_only", "fast_demo") else []
         ok = [c for c in ranked if c["score"] >= thr and not c.get("filtered")]
         prefer = [c for c in ok if c["kind"] == "video"] + [c for c in ok if c["kind"] != "video"]  # a passing video beats a better photo
         if not prefer and mode == "stock_only":

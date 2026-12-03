@@ -312,9 +312,9 @@ grids-ai-cinematic-engine/
 
 **✅ Checkpoint C6 — END-TO-END MILESTONE (the most important checkpoint)**
 - [x] `python -m engine.pipeline samples/inputs/01_fisherman_ar.txt` → a 30–45 s MP4 with no manual steps (`outputs/01_fisherman_ar/final_16x9.mp4`, 37.1 s; the run resumed the Phase 4 storyboard and rendered the missing S06 T2V in 611 s; −16.1 LUFS measured)
-- [ ] It has visuals that match the meaning, an Arabic voice, synced Arabic subtitles, ducked music, transitions and labels (frames checked ✓; **user to watch and listen**, especially the music dipping under the voice)
+- [x] It has visuals that match the meaning, an Arabic voice, synced Arabic subtitles, ducked music, transitions and labels (frames checked; reviewed by the user, 2026-12-03)
 - [x] Regenerating one scene works without redoing the others (`--regenerate 01_fisherman_ar S04`: 35 s, new stock pick; every other scene's visual and audio is byte-identical. `--narration … --voice-only` re-voices only that scene)
-- [ ] Commit `checkpoint: C6 end-to-end` and tag it `v0.1`
+- [x] Commit `checkpoint: C6 end-to-end` (a23bc1c) · [ ] tag `v0.1` (user)
 **Fallback:** if `xfade` chains fail, use the concat demuxer with hard cuts plus `fade` in and out per scene. Ship first, polish later.
 
 ---
@@ -326,8 +326,8 @@ grids-ai-cinematic-engine/
 3. **Fast-demo mode** for the live test with unseen Arabic text: `max_ai_clips=0` or `1` (stock plus SDXL Ken Burns), target under 10 min end-to-end. The pre-rendered AI samples are shown alongside.
 
 **✅ Checkpoint C7 — Interfaces**
-- [ ] A Swagger `/docs` full-job run succeeds; status polling shows the stages
-- [ ] The Gradio UI runs a full Arabic job and regenerates one scene
+- [x] A Swagger `/docs` full-job run succeeds; status polling shows the stages (`POST /jobs` over HTTP on unseen Arabic text, `fast_demo`: 556 s, polling showed analyze → route_retrieve → render → voice → voice_qa → compose; job `c7_palm_grove_ar`)
+- [x] The Gradio UI runs a full Arabic job and regenerates one scene (new Arabic text, `fast_demo`: 502 s, 27.5 s video, WER 0.03; S03 of `c7_palm_grove_ar` regenerated from the UI in 61 s, QA 0.047 → 0.126, other scenes byte-identical)
 - [ ] Commit `checkpoint: C7 api-ui`
 
 ---
@@ -448,9 +448,10 @@ pip install -r requirements.txt
 copy .env.example .env   # add PEXELS_API_KEY, PIXABAY_API_KEY
 ollama pull qwen3:8b
 # start ComfyUI (portable) and place models per comfy_workflows/README notes
-python -m engine.pipeline samples/inputs/01_fisherman_ar.txt   # CLI
-python app.py                                                  # Gradio UI
-uvicorn api:app --port 8000                                    # API → http://localhost:8000/docs
+python -m engine.pipeline samples/inputs/01_fisherman_ar.txt   # CLI (resumes a job; --fresh, --export 9:16 1:1)
+python -m engine.pipeline --regenerate 01_fisherman_ar S04     # redo one scene (--prompt, --source, --narration)
+python app.py          # UI http://127.0.0.1:8000/ui + API http://127.0.0.1:8000/docs (one process, one GPU queue)
+uvicorn api:app --port 8000                                    # API only
 ```
 
 ---
@@ -511,6 +512,12 @@ uvicorn api:app --port 8000                                    # API → http://
 | 2026-12-03 | Compose pads every clip but the last by its transition length (0.5 s xfade; `cut` = 1 frame), so xfade offset k = start of scene k and the video length = Σ `duration_s` = narration length | Keeps the Phase 5 timeline contract: voice, subtitles and pictures can't drift apart | 6 |
 | 2026-12-03 | 9:16 / 1:1 exports (`--export`) are **centre crops** of the scenes; for a real vertical or square video, run the pipeline with `--aspect 9:16` so SDXL and Wan render in that shape | Measured: the 1:1 crop of Sample 01 S02 cuts the fisherman out of frame. Smart (subject-aware) cropping → Parking Lot | 6 |
 | 2026-12-03 | Wan2.1 S06 (birds over a golden sea) scores SigLIP 0.0905 < `qa_threshold_ai` 0.10, yet matches the text by eye; it is kept and flagged, not auto-re-rendered. A regenerated stock S04 (0.064, passed) was a dark night shot, worse than the original golden one | SigLIP-base misses colour and time-of-day details; the threshold flags scenes for human review, it doesn't decide alone. Revisit with the Phase 8 benchmarks | 6 |
+| 2026-12-03 | **API + UI in one process:** `api.py` owns a single worker thread (`queue.Queue`, FIFO) for every GPU task; the Gradio UI is mounted on the same FastAPI app at `/ui` and submits to that queue. Long runs return a job id (poll `GET /jobs/{id}`: status, stage, progress %); single steps wait for their turn and answer, or return a task id with `?wait=false` | One GPU: a second process (UI next to API) would race it for VRAM. README §2 asked for one in-process worker | 7 |
+| 2026-12-03 | **`fast_demo` mode** for the live test: hybrid with no T2V, and recurring-character scenes get an SDXL + IP-Adapter keyframe from the character reference + Ken Burns instead of I2V | I2V costs ~4.5 min per scene, T2V ~10 min: the < 10 min demo budget only fits stills. The keyframe still keeps identity | 7 |
+| 2026-12-03 | **Compose bug fixed:** clips get 2 spare frames (rounded up), and compose now fails if the video stream is shorter than the timeline | Measured on the C7 run: a clip rounded *down* to whole frames ended before its 1-frame "cut" xfade, and ffmpeg silently ended the picture at 10 s under 35.5 s of audio, with no error | 7 |
+| 2026-12-03 | fast_demo quality, measured on unseen text (Layla in a palm grove): 556 s end-to-end, WER 0.068; identity held in all 4 character scenes. Limits: IP-Adapter keyframes still lean towards the reference's studio look (one failed QA at 0.047; regenerating it from the UI gave 0.126 in 61 s), and one stock pick was culturally wrong (saguaro cacti for an Arab oasis) | SigLIP scores the scene, not its culture or region; the per-scene regenerate button is the recovery path in the demo | 7 |
+| 2026-12-03 | No language picker in the UI or API: the language is detected from the text (Arabic share of letters), as the CLI already does | A picker could contradict the text; detection was right on all six samples | 7 |
+| 2026-12-03 | API safety: text ≤ 20,000 chars; job ids `[A-Za-z0-9_-]{1,64}`; downloads resolved and kept inside the job folder; I2V uploads re-encoded through PIL | README Phase 9 security list (input size, path sanitising) | 7 |
 | 2026-12-03 | `Scene.seed` added: regenerating an AI scene bumps it (same prompt + same seed = the same picture); regenerating a stock scene re-ranks with its current pick and every other scene's excluded | Scene-level regeneration has to produce something different without touching other scenes | 6 |
 
 ## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*

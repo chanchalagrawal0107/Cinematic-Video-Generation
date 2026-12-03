@@ -160,6 +160,16 @@ def make_reference(char, job_dir, n=4):
     return scores
 
 
+def ensure_reference(c, job_dir, timings):
+    """Use outputs/<job>/char_<id>.png (made earlier, or hand-picked from ref/ to override SigLIP), else make it."""
+    if (Path(job_dir) / f"char_{c.id}.png").exists():
+        c.reference_image = str(Path(job_dir) / f"char_{c.id}.png")
+    if not (c.reference_image and Path(c.reference_image).exists()):
+        t0 = time.time()
+        make_reference(c, job_dir)
+        timings[f"reference_{c.id}"] = round(time.time() - t0, 1)
+
+
 def chain_plan(scenes, chars, chain="auto"):
     """[(scene, chained)] for scenes showing a recurring character; see character_scenes for the chain rule."""
     plan, prev = [], None
@@ -191,13 +201,7 @@ def character_scenes(sb, job_dir, frames=49, motion="low", chain="auto", weight=
     neg = {s.id: negative(s.negative_prompt, sb.style) for s, _ in plan}
 
     for cid in dict.fromkeys(c for s, _ in todo for c in s.characters if c in chars):
-        c = chars[cid]
-        if (job_dir / f"char_{cid}.png").exists():  # already made, or hand-picked from ref/ to override SigLIP
-            c.reference_image = str(job_dir / f"char_{cid}.png")
-        if not (c.reference_image and Path(c.reference_image).exists()):
-            t0 = time.time()
-            make_reference(c, job_dir)
-            timings[f"reference_{cid}"] = round(time.time() - t0, 1)
+        ensure_reference(chars[cid], job_dir, timings)
 
     # Two passes so each model loads once: all keyframes (SDXL), then all clips (Wan).
     w, h = IMG_SIZE[sb.aspect_ratio]
@@ -238,11 +242,18 @@ def render_missing(sb, job_dir, ids=None):
     todo = [s for s in sb.scenes if (s.source_type or "").startswith("ai")
             and (s.id in ids if ids is not None else not (s.asset_path and Path(s.asset_path).exists()))]
     seed = {s.id: s.seed if s.seed is not None else zlib.crc32(f"{sb.job_id}/{s.id}".encode()) % 2**31 for s in todo}
+    from engine.router import recurring
+    chars, rec = {c.id: c for c in sb.characters}, recurring(sb)
     for s in [s for s in todo if s.source_type == "ai_image_kenburns"]:
+        out, neg, size = job_dir / "images" / f"{s.id}.png", negative(s.negative_prompt, sb.style), IMG_SIZE[sb.aspect_ratio]
+        cid = next((c for c in s.characters if c in rec), None)
+        if cid:  # fast_demo character scene: keyframe from the reference keeps identity without I2V
+            ensure_reference(chars[cid], job_dir, timings)
         t0 = time.time()
-        s.asset_path = str(t2i(s.prompt, job_dir / "images" / f"{s.id}.png", negative(s.negative_prompt, sb.style),
-                               seed[s.id], *IMG_SIZE[sb.aspect_ratio]))
-        s.provider, s.license = "sdxl-1.0 (Ken Burns)", "AI-generated (SDXL OpenRAIL++)"
+        s.asset_path = str(t2i_ref(s.prompt, chars[cid].reference_image, out, neg, seed[s.id], *size) if cid
+                           else t2i(s.prompt, out, neg, seed[s.id], *size))
+        s.provider = "sdxl-1.0+ip-adapter-plus (Ken Burns)" if cid else "sdxl-1.0 (Ken Burns)"
+        s.license = "AI-generated (SDXL OpenRAIL++)"
         timings[f"t2i_{s.id}"] = round(time.time() - t0, 1)
     if i2v_ids := {s.id for s in todo if s.source_type == "ai_image_i2v"}:
         free()

@@ -37,7 +37,12 @@ def save(sb):
     (job / "timings.json").write_text(json.dumps(sb.timings_s, indent=1), encoding="utf-8")
 
 
+def on_stage(job_id, stage):
+    """Called when a stage starts; the API replaces it to report job progress."""
+
+
 def timed(sb, name, fn, *args, **kw):
+    on_stage(sb.job_id, name)
     t0 = time.time()
     out = fn(*args, **kw)
     sb.timings_s[name] = round(time.time() - t0, 1)
@@ -62,7 +67,7 @@ def route(sb, mode=None, only=None):
     f.write_text(json.dumps(old | log, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
-def finish(sb, aspects, voice_redo=None):
+def finish(sb, aspects, voice_redo=None, speed=None):
     """QA → voice (if missing or redone) → subtitles → compose every aspect. Returns the MP4 paths."""
     job = job_dir(sb.job_id)
     failed = timed(sb, "qa", retrieve.qa, sb, CFG["rerank_threshold"], CFG["qa_threshold_ai"])
@@ -70,14 +75,14 @@ def finish(sb, aspects, voice_redo=None):
         print(f"[{sb.job_id}] QA below threshold (flagged for regeneration): {failed}")
     no_audio = any(s.narration and not (s.audio_path and Path(s.audio_path).exists()) for s in sb.scenes)
     if voice_redo or no_audio or not (job / "words.json").exists():
-        timed(sb, "voice", voice.voice, sb, job, redo=None if no_audio else voice_redo)
+        timed(sb, "voice", voice.voice, sb, job, speed, redo=None if no_audio else voice_redo)
         timed(sb, "voice_qa", voice.qa, sb, job / "narration.wav")
         voice.free_whisper()
     subtitles.write_all(sb, job)
     return [timed(sb, f"compose_{a.replace(':', 'x')}", compose.compose, sb, job, a) for a in aspects]
 
 
-def run(text, job_id, style="cinematic realism", aspect="16:9", mode=None, target_s=None, exports=(), fresh=False):
+def run(text, job_id, style="cinematic realism", aspect="16:9", mode=None, target_s=None, exports=(), fresh=False, speed=None):
     """Text → outputs/<job_id>/final_<aspect>.mp4 (+ exports), no manual steps. Returns the MP4 paths."""
     job = job_dir(job_id)
     job.mkdir(parents=True, exist_ok=True)
@@ -85,13 +90,14 @@ def run(text, job_id, style="cinematic realism", aspect="16:9", mode=None, targe
         sb = load(job_id)
         print(f"[{job_id}] resuming from {job / 'storyboard.json'}")
     else:
+        on_stage(job_id, "analyze")
         sb = analyze.storyboard(text, job_id, style=style, aspect_ratio=aspect, target_s=target_s)  # times itself
         save(sb)
     if any(s.source_type is None for s in sb.scenes):
         route(sb, mode)
     if steps := timed(sb, "render", generate.render_missing, sb, job):
         sb.timings_s |= steps
-    return finish(sb, list(dict.fromkeys([sb.aspect_ratio, *exports])))
+    return finish(sb, list(dict.fromkeys([sb.aspect_ratio, *exports])), speed=speed)
 
 
 def regenerate_scene(job_id, scene_id, overrides=None, visual=True, aspects=None):
