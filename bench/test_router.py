@@ -8,7 +8,7 @@ from engine import retrieve, router  # noqa: E402
 
 STOCK = {"S02": 0.15, "S03": 0.04, "S04": 0.05, "S05": 0.06}  # best stock score per scene
 retrieve.rank = lambda s, aspect, used, n, sa: [{"key": f"pexels:video:{s.id}", "provider": "pexels", "kind": "video", "id": s.id,
-                                            "url": "", "author": "", "query": "", "rank": 0, "score": STOCK[s.id], "filtered": None, "thumb_paths": []}]
+                                            "url": "", "author": "", "query": "", "rank": 0, "score": STOCK.get(s.id, 0.0), "filtered": None, "thumb_paths": []}]
 retrieve.use = lambda s, c: setattr(s, "source_type", "stock_video")
 retrieve.scene_texts = lambda s: []
 retrieve.qa_scene = lambda s, stock_thr, ai_thr: True
@@ -52,4 +52,17 @@ retrieve.qa_scene = lambda s, stock_thr, ai_thr: True
 sb = board()
 router.route(sb, "i2v_only", cfg)
 assert set(types(sb)) == {"ai_image_i2v"}
+
+sb = board()  # I2V budget of 1: salem's second scene keeps identity through a reference keyframe + Ken Burns
+router.route(sb, "hybrid", {**cfg, "max_i2v_scenes": 1})
+assert (types(sb)[0], types(sb)[5]) == ("ai_image_i2v", "ai_image_kenburns") and "budget" in sb.scenes[5].route_reason
+
+sb = board()  # educational text: a recurring subject is generic, so it goes through stock like any scene
+sb.analysis = S(content_type="educational")
+router.route(sb, "hybrid", cfg)
+assert "ai_image_i2v" not in types(sb), types(sb)
+
+sb = board()  # fast_demo: no I2V and no T2V at all
+router.route(sb, "fast_demo", cfg)
+assert "ai_image_i2v" not in types(sb) and "ai_video" not in types(sb), types(sb)
 print("ok")

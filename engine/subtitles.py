@@ -82,8 +82,9 @@ def vtt(cs):
     return "WEBVTT\n\n" + "\n".join(f"{_ts(a, '.')} --> {_ts(b, '.')}\n" + "\n".join(ls) + "\n" for a, b, ls in cs)
 
 
-def ass(cs, sb, labels=()):
-    """labels: [(start_s, end_s, text)] drawn as a small top-right corner tag (Phase 6: AI / stock source labels)."""
+def ass(cs, sb, labels=(), card=None):
+    """labels: [(start_s, end_s, text)] drawn as a small top-right corner tag (Phase 6: AI / stock source labels).
+    card: (start_s, end_s, text) shown top-centre with a fade (Phase 8: "historically inspired" disclaimer)."""
     c = CFG["subtitles"]
     w, h = PLAY_RES[sb.aspect_ratio]
     cs_ts = lambda t: f"{int(t // 3600)}:{int(t // 60 % 60):02}:{t % 60:05.2f}"  # noqa: E731  (H:MM:SS.cc)
@@ -98,15 +99,19 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,{c['font'][sb.language]},{c['size']},{c['color']},&H000000FF,{c['box']},{c['box']},0,0,0,0,100,100,0,0,3,8,0,{c['alignment']},40,40,{c['margin_v']},1
+Style: Card,{c['font'][sb.language]},{c['card_size']},&H00FFFFFF,&H000000FF,&H90000000,&H90000000,0,0,0,0,100,100,0,0,3,14,0,8,60,60,70,1
 Style: Label,Arial,{c['label_size']},&H30FFFFFF,&H000000FF,&HA0000000,&HA0000000,0,0,0,0,100,100,0,0,3,4,0,9,16,16,14,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     nl = r"\N"  # ASS hard line break
+    rlm = RLM if sb.language == "ar" else ""
     clean = lambda t: t.translate({ord("{"): "(", ord("}"): ")", ord("\\"): "/"})  # noqa: E731  ASS override characters
     return (head + "".join(f"Dialogue: 0,{cs_ts(a)},{cs_ts(b)},Default,,0,0,0,,{nl.join(ls)}\n" for a, b, ls in cs)
-            + "".join(f"Dialogue: 1,{cs_ts(a)},{cs_ts(b)},Label,,0,0,0,,{clean(t)}\n" for a, b, t in labels))
+            + "".join(f"Dialogue: 1,{cs_ts(a)},{cs_ts(b)},Label,,0,0,0,,{clean(t)}\n" for a, b, t in labels)
+            + "".join(f"Dialogue: 2,{cs_ts(a)},{cs_ts(b)},Card,,0,0,0,,{{\\fad(500,700)}}{rlm}{clean(t)}\n"
+                      for a, b, t in ([card] if card else [])))
 
 
 def load_words(job_dir):
@@ -133,4 +138,9 @@ if __name__ == "__main__":  # self-check
     ws = [("aa", 0.0, 0.5), ("bbbbbb", 0.6, 3.0), ("cc", 3.2, 3.5), ("dd", 3.6, 4.0)]
     assert boundaries([["aa bbbbbb"], ["cc dd"]], 0.0, 4.0, ws) == [3.1]
     assert boundaries([["aa"], ["bb"]], 0.0, 4.0, ws[:1]) is None  # too few words → character-count fallback
+    from types import SimpleNamespace
+    sb = SimpleNamespace(language="ar", aspect_ratio="16:9")
+    cs = [(0.2, 2.0, [RLM + "مع بزوغ الفجر،"])]
+    assert "Card" not in ass(cs, sb).split("[Events]")[1]  # no card: no card event (and no crash)
+    assert ass(cs, sb, [(0, 5, "Stock · X")], (0, 4.5, "تنبيه")).count("Dialogue:") == 3
     print(srt([(0.2, 2.0, [RLM + "مع بزوغ الفجر،"])]))

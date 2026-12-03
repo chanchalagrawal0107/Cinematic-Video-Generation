@@ -1,0 +1,99 @@
+{
+ "_about": "1-5 subjective scores read from docs/img/bench_p*.jpg (first/middle/last frame); one reviewer (Claude), 2026-12-03. Motion is only partly visible in stills.",
+ "p1": {
+  "t2i": {
+   "quality": 4,
+   "adherence": 4,
+   "motion": null,
+   "note": "fisherman with rod, beach, sunrise"
+  },
+  "wan21_t2v": {
+   "quality": 4,
+   "adherence": 3,
+   "motion": 2,
+   "note": "realistic, but the fisherman is a tiny unrecognisable figure; little movement"
+  },
+  "ltx_t2v": {
+   "quality": 3,
+   "adherence": 3,
+   "motion": 3,
+   "note": "blown-out sun; a man walking, no fisherman cues"
+  },
+  "wan22_i2v": {
+   "quality": 4,
+   "adherence": 4,
+   "motion": 3,
+   "note": "keeps the SDXL frame; walks, rod moves"
+  },
+  "ltx_i2v": {
+   "quality": 4,
+   "adherence": 4,
+   "motion": 3,
+   "note": "keeps the SDXL frame; walks"
+  }
+ },
+ "p2": {
+  "t2i": {
+   "quality": 4,
+   "adherence": 4,
+   "motion": null,
+   "note": "souk, fabric stalls, lanterns, crowd"
+  },
+  "wan21_t2v": {
+   "quality": 3,
+   "adherence": 3,
+   "motion": 1,
+   "note": "dusk souk silhouettes; frames near identical"
+  },
+  "ltx_t2v": {
+   "quality": 3,
+   "adherence": 3,
+   "motion": 3,
+   "note": "garbled sign text; generic Western market; people walk"
+  },
+  "wan22_i2v": {
+   "quality": 3,
+   "adherence": 4,
+   "motion": 3,
+   "note": "sky colour flicker (purple/green) mid-clip"
+  },
+  "ltx_i2v": {
+   "quality": 3,
+   "adherence": 4,
+   "motion": 4,
+   "note": "lively walking and push-in; people pop in and warp slightly"
+  }
+ },
+ "p3": {
+  "t2i": {
+   "quality": 3,
+   "adherence": 3,
+   "motion": null,
+   "note": "river and ripples; rain barely visible"
+  },
+  "wan21_t2v": {
+   "quality": 4,
+   "adherence": 3,
+   "motion": 3,
+   "note": "realistic overcast river; rain hardly visible"
+  },
+  "ltx_t2v": {
+   "quality": 3,
+   "adherence": 3,
+   "motion": 2,
+   "note": "raindrops in the first frames only"
+  },
+  "wan22_i2v": {
+   "quality": 2,
+   "adherence": 3,
+   "motion": 3,
+   "note": "a black blob intrudes at the end"
+  },
+  "ltx_i2v": {
+   "quality": 3,
+   "adherence": 3,
+   "motion": 3,
+   "note": "ripples move; clean"
+  }
+ }
+}

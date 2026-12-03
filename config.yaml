@@ -1,6 +1,7 @@
 # Engine settings (README §4). Model endpoints stay in .env (COMFY_URL, OLLAMA_URL).
 mode: hybrid            # hybrid (Mode C, default) | stock_only (B) | all_ai (A) | i2v_only (D)
 max_ai_clips: 2         # text-to-video clips per video in hybrid mode (~11 min each on the RTX 3050)
+max_i2v_scenes: 8       # character scenes animated by I2V per video (~4.5 min each); the rest get a reference keyframe + Ken Burns
 rerank_threshold: 0.04  # stock: SigLIP cosine vs description+prompt; 20 hand-labelled pairs → 0 wrong accepts (notebooks/04)
 qa_threshold_ai: 0.10   # AI clips score higher vs their own prompt: good I2V clips 0.12-0.17, a drifted one 0.088 (Phase 3)
 results_per_query: 10   # per provider, per media type, per search query
@@ -20,8 +21,12 @@ subtitles:
   alignment: 2          # numpad layout: 2 = bottom centre
   margin_v: 40
   label_size: 20        # corner source tag (AI-generated / Stock), burned in by compose
+  card_size: 34         # opening disclaimer card (historical content)
 
 # Phase 6: composition
 music: assets/music/komiku_balance.ogg   # CC0 (assets/music/LICENSE.txt); empty = no music bed
 music_volume: 0.25      # bed level before ducking (the track's mean is -22 dBFS)
 transition_s: 0.5       # xfade length for fade / dissolve / wipe; "cut" is one frame
+disclaimer:             # opening card on storyboards the analysis marks "historical" (PDF: speculative visuals are labelled)
+  ar: "مشاهد مستوحاة من التاريخ — إعادة تصوّر فنية، وليست لقطات توثيقية"
+  en: "Historically inspired — an artistic reconstruction, not documentary footage"

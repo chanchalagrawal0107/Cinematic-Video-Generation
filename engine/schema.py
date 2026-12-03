@@ -112,5 +112,6 @@ class Storyboard(BaseModel):
     scenes: list[Scene]
     estimated_duration_s: float
     llm: str
+    target_s: Optional[float] = None  # requested length; narrated scenes are stretched to reach it (b-roll + music)
     narration_wer: Optional[float] = None  # Whisper transcript of narration.wav vs the narration text (Phase 5 QA)
     timings_s: dict[str, float] = {}

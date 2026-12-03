@@ -4,7 +4,8 @@ Piper won the Phase 1 WER test (AR 0.059 vs Chatterbox 0.12-0.41), runs on CPU a
 Its Arabic voice adds tashkeel itself (libtashkeel); `tashkeel=False` turns that off for the with/without comparison.
 
 Timeline contract (Phase 6 composes to it): scene k starts at the sum of the earlier scenes' duration_s, and its
-narration starts LEAD_S into the scene. Narrated scenes last max(audio + PAD_S, min_scene_s).
+narration starts LEAD_S into the scene. Narrated scenes last max(audio + PAD_S, min_scene_s); min_scene_s defaults to
+the storyboard's target_s shared across the narrated scenes (never under MIN_SCENE_S).
 
 CLI: python -m engine.voice outputs/01_fisherman_ar/storyboard.json [--speed 1.0] [--min-scene 5]
      → outputs/<job>/audio/S01.wav…, narration.wav, subs.srt/.vtt/.ass; durations + narration_wer in storyboard.json
@@ -73,10 +74,13 @@ def starts(sb):
     return out
 
 
-def voice(sb, job_dir, speed=None, min_scene_s=MIN_SCENE_S, tashkeel=True, redo=None):
+def voice(sb, job_dir, speed=None, min_scene_s=None, tashkeel=True, redo=None):
     """TTS every narrated scene (redo: only these scene ids; the rest keep their audio), fit scene durations to the
     real audio, write the narration track."""
     speed = speed or CFG.get("voice_speed", 1.0)
+    if min_scene_s is None:  # same rule as the storyboard (analyze.py): the target minus silent shots, per narrated scene
+        silent, narrated = sum(s.duration_s for s in sb.scenes if not s.narration), sum(bool(s.narration) for s in sb.scenes)
+        min_scene_s = max(MIN_SCENE_S, ((sb.target_s or 0) - silent) / max(narrated, 1))
     for s in sb.scenes:
         if not s.narration:
             s.audio_path = None
@@ -163,7 +167,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("storyboards", nargs="+", help="outputs/<job>/storyboard.json")
     ap.add_argument("--speed", type=float)
-    ap.add_argument("--min-scene", type=float, default=MIN_SCENE_S, help="floor for narrated scenes (s)")
+    ap.add_argument("--min-scene", type=float, help="floor for narrated scenes (s); default from the storyboard's target_s")
     ap.add_argument("--no-tashkeel", action="store_true")
     a = ap.parse_args()
     for f in map(Path, a.storyboards):

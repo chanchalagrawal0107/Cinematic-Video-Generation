@@ -221,7 +221,7 @@ def storyboard(text, job_id, model=LLM, style="cinematic realism", aspect_ratio=
     return Storyboard(
         job_id=job_id, language=lang, style=style, aspect_ratio=aspect_ratio, source_text=text, analysis=analysis,
         characters=[CharacterRef(**c.model_dump(), seed=zlib.crc32(c.id.encode()) % 2**31) for c in analysis.characters],
-        scenes=scenes, estimated_duration_s=round(sum(s.duration_s for s in scenes), 1), llm=model,
+        scenes=scenes, estimated_duration_s=round(sum(s.duration_s for s in scenes), 1), llm=model, target_s=target_s,
         timings_s={"analysis": round(t_analysis, 1), "storyboard": round(t_story, 1)})
 
 

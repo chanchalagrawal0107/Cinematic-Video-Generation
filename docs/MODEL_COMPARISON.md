@@ -326,7 +326,28 @@ Findings: without diacritics espeak-ng guesses the vowels and about 40% of words
 | 01 fisherman (AR) | 0.082 | 46.1 → 37.1 s | 4.5 s | 18.7 s (incl. model load) |
 | 04 explorer (EN), `--min-scene 9` | 0.000 | 30.0 → 30.0 s | 1.3 s | 7.8 s |
 
-**Subtitles.** Lines of ≤42 characters (28 for 9:16), balanced, 2 per cue, timed by character share of the scene's real audio. Arabic lines start with RLM. libass (FFmpeg 9.1, HarfBuzz shaper) renders Noto Naskh Arabic connected and right-to-left, with trailing punctuation on the left (`docs/img/subs_01_fisherman_ar_burned.jpg`). Size 40 (at 720 px) read too small for Naskh's x-height, so it's now 52.
+**Subtitles.** Lines of ≤42 characters (28 for 9:16), balanced, 2 per cue, timed by character share of the scene's real audio. Arabic lines start with RLM. libass (FFmpeg 9.1, HarfBuzz shaper) renders Noto Naskh Arabic connected and right-to-left, with trailing punctuation on the left (`docs/img/subs_01_fisherman_ar_burned.jpg`). Size 40 (at 720 px) read too small for Naskh's x-height, so it's now 52. *Phase 6: cue boundaries now follow Whisper's word times (README §12).*
+
+**Long text (Sample 05, 33 scenes) `[M]`:** the storyboard estimated **246.4 s**; the real narration is **234.1 s** (5% shorter), WER **0.055**; voice 40 s for the whole text on CPU.
+
+### 5.10 Local model benchmark: 3 prompts × 5 models (Phase 8) `[M]`
+
+Same seed and settings for every prompt (Wan2.1 832×480 · 33 frames · 30 steps; Wan2.2 832×480 · 33 · 20; LTX 768×512 / 768×448 · 49 · 8). p1 fisherman on a beach (Phase 1 runs), p2 an Arab souk at dusk, p3 rain on a river. Raw rows: `bench/results.jsonl` (`bench_p2_*`, `bench_p3_*`); notebook `notebooks/02_video_models_bench.ipynb`; contact sheets `docs/img/bench_p{1,2,3}.jpg`. Scores 1–5 are one reviewer's reading of first/middle/last frames (`bench/bench_scores.json`), so they are indicative.
+
+| Model | Licence | Wall s per clip | s per output-s | VRAM peak | Quality | Adherence | Motion |
+|---|---|---|---|---|---|---|---|
+| SDXL 1.0 (image) | OpenRAIL++ | 32 | — | 5.3 GB | 3.7 | 3.7 | — |
+| **Wan2.1 T2V 1.3B** | Apache-2.0 | 400 | 193 | 5.7 GB | **3.7** | 3.0 | 2.0 |
+| LTX-Video 2B T2V | LTXV (bars competitors) | **28** | **13** | 5.8 GB | 3.0 | 3.0 | 2.7 |
+| **Wan2.2 TI2V 5B Q4 (I2V)** | Apache-2.0 | 299 | 217 | 5.8 GB | 3.0 | **3.7** | 3.0 |
+| LTX-Video 2B I2V | LTXV (bars competitors) | **26** | **12** | 5.7 GB | 3.3 | **3.7** | **3.3** |
+
+**Findings**
+1. **Every model fits the 6 GB card**, with peaks of 5.3–5.8 GB (ComfyUI streams weights from RAM). The limit is time, not memory.
+2. **LTX is 15× faster** than Wan for the same clip length, and its I2V moves the most. Its licence still keeps it out of the shipped pipeline (README §12). It stays the preview and benchmark option.
+3. **Wan2.1 T2V gives the most realistic texture but the least motion.** On p2 its frames are almost a still. It also loses small subjects: the p1 fisherman is a few pixels tall.
+4. **I2V adherence depends on the SDXL keyframe.** Both I2V models keep its composition (3.7). The weak spots are temporal: Wan2.2 shows colour flicker in the p2 sky, and a dark blob enters at the end of p3. That's why QA scores the **last** frame too (README §12).
+5. Speeds vary with the prompt by about ±20%. p1 was slower on Wan2.1 because it was the first run after a model load.
 
 ---
 

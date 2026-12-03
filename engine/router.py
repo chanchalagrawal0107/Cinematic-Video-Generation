@@ -2,12 +2,13 @@
 
 hybrid (default), first rule that holds:
   1. a recurring character is in the scene → ai_image_i2v      (keyframe from the character reference keeps identity)
+     once max_i2v_scenes are used → ai_image_kenburns from the same reference keyframe (identity kept, no motion model)
   2. the best stock candidate passes the SigLIP threshold → stock_video / stock_image   (cheapest, fastest)
   3. text-to-video clips used < max_ai_clips → ai_video         (T2V)
   4. otherwise → ai_image_kenburns                               (one SDXL image + camera move; cheap)
 Modes A/B/C/D = all_ai / stock_only / hybrid / i2v_only (config.yaml `mode`). The reason lands in scene.route_reason.
-fast_demo (live demo, README Phase 7): hybrid with no T2V, and character scenes get a reference keyframe + Ken Burns
-instead of I2V (~30 s per scene instead of ~4.5 min).
+fast_demo (live demo, README Phase 7): hybrid with both budgets at 0: no T2V, and every character scene is a reference
+keyframe + Ken Burns (~30 s per scene instead of ~4.5 min of I2V).
 
 CLI: python -m engine.router samples/storyboards/03_water_cycle_ar.json [--mode stock_only]
      → outputs/<job>/storyboard.json (routes, stock assets, QA) + outputs/<job>/retrieval.json (every ranking)
@@ -28,8 +29,16 @@ MODES = ("hybrid", "stock_only", "all_ai", "i2v_only", "fast_demo")
 STOCK_FIELDS = ("asset_path", "provider", "license", "author", "source_url", "qa_score", "qa_passed")
 
 
+GENERIC = ("educational", "documentary")  # subjects stand for a species or a role, not an individual
+
+
 def recurring(sb):
-    """Character ids seen in 2+ scenes: identity must hold across shots, which stock footage can't do."""
+    """Character ids seen in 2+ scenes: identity must hold across shots, which stock footage can't do.
+    Educational / documentary texts have none: their "worker bee" is any bee, so locking one bee's look buys nothing,
+    and stock footage of the real thing beats a reference keyframe (Sample 05: four near-identical bee shots)."""
+    analysis = getattr(sb, "analysis", None)
+    if analysis and analysis.content_type in GENERIC:
+        return set()
     n = Counter(c for s in sb.scenes for c in set(s.characters))
     return {c.id for c in sb.characters if n[c.id] >= 2}
 
@@ -50,10 +59,12 @@ def route(sb, mode=None, cfg=CFG, only=None):
         raise ValueError(f"mode must be one of {MODES}")
     thr = cfg["rerank_threshold"]
     max_t2v = {"all_ai": float("inf"), "stock_only": 0, "fast_demo": 0}.get(mode, cfg["max_ai_clips"])
-    rec, used, t2v, log = recurring(sb), set(), 0, {}
+    max_i2v = {"all_ai": float("inf"), "i2v_only": float("inf"), "fast_demo": 0}.get(mode, cfg.get("max_i2v_scenes", float("inf")))
+    rec, used, t2v, i2v, log = recurring(sb), set(), 0, 0, {}
     if only is not None:
         used = {stock_key(s) for s in sb.scenes if s.source_type and s.source_type.startswith("stock") and s.provider}
         t2v = sum(s.source_type == "ai_video" for s in sb.scenes if s.id not in only)
+        i2v = sum(s.source_type == "ai_image_i2v" for s in sb.scenes if s.id not in only)
     for s in sb.scenes:
         if only is not None and s.id not in only:
             continue
@@ -61,11 +72,13 @@ def route(sb, mode=None, cfg=CFG, only=None):
             for f in STOCK_FIELDS:
                 setattr(s, f, None)
         chars = sorted(rec & set(s.characters))
-        if chars and mode == "fast_demo":
+        if chars and i2v >= max_i2v:
             s.source_type = "ai_image_kenburns"
-            s.route_reason = f"fast demo, recurring character {', '.join(chars)}: reference keyframe + Ken Burns (no I2V)"
+            s.route_reason = (f"recurring character {', '.join(chars)}, I2V budget ({max_i2v} scenes) used: "
+                              f"reference keyframe + Ken Burns keeps identity")
             continue
         if chars or mode == "i2v_only":
+            i2v += 1
             s.source_type = "ai_image_i2v"
             s.route_reason = (f"recurring character {', '.join(chars)}: keyframe from the character reference + I2V keeps identity"
                               if chars else "mode i2v_only: SDXL keyframe + I2V")

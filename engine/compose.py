@@ -109,7 +109,8 @@ def compose(sb, job_dir, aspect=None):
 
     labels = [(t, t + s.duration_s, label(s)) for t, s in zip(starts, sb.scenes)]
     burn = job_dir / f"burn_{tag}.ass"
-    burn.write_text(subtitles.ass(subtitles.cues(sb, subtitles.load_words(job_dir)), sb, labels), encoding="utf-8")
+    card = (0.0, min(4.5, total), CFG["disclaimer"][sb.language]) if sb.analysis.content_type == "historical" else None
+    burn.write_text(subtitles.ass(subtitles.cues(sb, subtitles.load_words(job_dir)), sb, labels, card), encoding="utf-8")
 
     v, g = "0:v", []
     for i, s in enumerate(sb.scenes[:-1], 1):

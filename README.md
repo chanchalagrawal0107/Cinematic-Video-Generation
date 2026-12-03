@@ -348,9 +348,9 @@ grids-ai-cinematic-engine/
 4. **Overnight render #3:** re-render any scenes that failed QA.
 
 **✅ Checkpoint C8 — Evidence**
-- [ ] All six sample outputs exist and are linked in §11
-- [ ] The benchmark table is filled in with `[M]` values for every tested model
-- [ ] `timings.json` exists for each sample
+- [x] All six sample outputs exist and are linked in §11
+- [x] The benchmark table is filled in with `[M]` values for every tested model (`docs/MODEL_COMPARISON.md` §5.10, `notebooks/02_video_models_bench.ipynb`)
+- [x] `timings.json` exists for each sample
 - [ ] Commit `checkpoint: C8 samples`
 
 ---
@@ -429,16 +429,20 @@ Evaluation weight focus: Arabic & semantics **20%** (Phase 2 eval, reranker) · 
 ---
 
 ## 11. Results & Links *(fill in during Phase 8)*
+Videos are in `outputs/` and `bench/out/` (gitignored: large binaries). Every job folder also has `subs.srt/.vtt`, `narration.wav`, `storyboard.json` (sources, licences, QA scores, route reasons) and `timings.json`. Measured 2026-12-03 `[M]`.
+
 | Output | File | Duration | Mode | Notes |
 |---|---|---|---|---|
-| Sample 01 | | | | |
-| Sample 02 | | | | |
-| Sample 03 | | | | |
-| Sample 04 | | | | |
-| Sample 05 segment | | | | |
-| Sample 06 consistency | | | | |
-| Standalone T2V | | | | |
-| Standalone I2V | | | | |
+| Sample 01 AR nature | `outputs/01_fisherman_ar/final_16x9.mp4` (+ `final_9x16.mp4`, `final_1x1.mp4`) | 37.1 s | hybrid | 2 stock photos · 3 keyframe→I2V (fisherman) · 1 Wan2.1 T2V · WER 0.10 |
+| Sample 02 AR historical | `outputs/02_souk_ar/final_16x9.mp4` | 38.4 s | hybrid | 5 stock · 1 Wan2.1 T2V · "historically inspired" card · WER 0.02 |
+| Sample 03 AR educational | `outputs/03_water_cycle_ar/final_16x9.mp4` | 38.2 s | hybrid | 2 stock · 2 Wan2.1 T2V · 2 SDXL Ken Burns (S03 regenerated with a clearer prompt) · WER 0.08 |
+| Sample 04 EN cinematic | `outputs/04_explorer_en/final_16x9.mp4` | 30.0 s | hybrid, `target_s` 30 | 2 stock · 2 keyframe→I2V (explorer) · English Piper + subtitles · WER 0.00 |
+| Sample 05 long AR | full narration `outputs/05_honeybees_ar/narration.wav` + `subs.srt`; segment `outputs/05_honeybees_ar_segment/final_16x9.mp4` | full 234.1 s (estimate 246.4 s) · segment 36.6 s | hybrid | 33-scene storyboard; segment = scenes 1–5: 3 stock · 2 Wan2.1 T2V · WER 0.055 (full) / 0.00 (segment) |
+| Sample 06 consistency | `outputs/06_character_en/final_16x9.mp4` · `docs/img/consistency_06.jpg` | 26.5 s | hybrid | 3 keyframe→I2V of Salem (house → lane → garden) · 1 Wan2.1 T2V closing shot · card · WER 0.01 |
+| Standalone T2V | `bench/out/wan21_t2v.mp4` (+ `bench_p2/p3_wan21_t2v.mp4`) | 2.1 s | Wan2.1 T2V 1.3B | 832×480, 33 frames, 453 s on the RTX 3050 |
+| Standalone I2V | `bench/out/wan22_i2v.mp4` (+ `bench_p2/p3_wan22_i2v.mp4`) | 1.4–2.0 s | Wan2.2 TI2V 5B Q4 | from the SDXL frame `bench/out/sdxl/smoke_sdxl_00001_.png` |
+
+QA flags (SigLIP below threshold) that remain: 01 S02 (I2V drift at the end) and S06; 03 S01/S02/S03/S05; 04 S02; 05-segment S03; 06 S02/S03. Checked by eye: all but 01 S02 show their scene; `qa_threshold_ai` 0.10 is strict for landscapes (README §12, MODEL_COMPARISON §5.10).
 
 ### Install & Run *(finalize in Phase 9)*
 ```powershell
@@ -516,6 +520,12 @@ uvicorn api:app --port 8000                                    # API only
 | 2026-12-03 | **`fast_demo` mode** for the live test: hybrid with no T2V, and recurring-character scenes get an SDXL + IP-Adapter keyframe from the character reference + Ken Burns instead of I2V | I2V costs ~4.5 min per scene, T2V ~10 min: the < 10 min demo budget only fits stills. The keyframe still keeps identity | 7 |
 | 2026-12-03 | **Compose bug fixed:** clips get 2 spare frames (rounded up), and compose now fails if the video stream is shorter than the timeline | Measured on the C7 run: a clip rounded *down* to whole frames ended before its 1-frame "cut" xfade, and ffmpeg silently ended the picture at 10 s under 35.5 s of audio, with no error | 7 |
 | 2026-12-03 | fast_demo quality, measured on unseen text (Layla in a palm grove): 556 s end-to-end, WER 0.068; identity held in all 4 character scenes. Limits: IP-Adapter keyframes still lean towards the reference's studio look (one failed QA at 0.047; regenerating it from the UI gave 0.126 in 61 s), and one stock pick was culturally wrong (saguaro cacti for an Arab oasis) | SigLIP scores the scene, not its culture or region; the per-scene regenerate button is the recovery path in the demo | 7 |
+| 2026-12-03 | **I2V budget** `max_i2v_scenes: 8` (like `max_ai_clips`): beyond it, character scenes get a reference keyframe + Ken Burns; `fast_demo` = both budgets at 0 | Unbounded, the hybrid router would spend ~2.5 h of I2V on a 33-scene film. Closes the Phase 4 open issue | 8 |
+| 2026-12-03 | **No identity lock in educational / documentary texts:** their recurring subjects (Sample 05's worker bee) are routed like any scene (stock → T2V → Ken Burns) | Measured: locking the bee gave four near-identical "bee on a ledge" shots (IP-Adapter reference + last-frame chaining), with no hive, grove or flight; 3 of 4 failed QA. Any real bee is the right bee in an educational film | 8 |
+| 2026-12-03 | "Historically inspired" disclaimer card (`config.yaml` `disclaimer`) burned in for the first 4.5 s whenever the analysis says `content_type: historical` (Samples 02, 06) | PDF: speculative historical visuals must be labelled; a top-centre overlay keeps the narration timeline unchanged | 8 |
+| 2026-12-03 | Benchmark = Phase 1's fisherman prompt + 2 new prompts (souk, rain on a river) with identical settings; subjective 1–5 scores come from first/middle/last-frame contact sheets and are marked as one reviewer's judgement | Reuses 25 min of measured Phase 1 runs; frames are reviewable, motion is only partly visible in stills | 8 |
+| 2026-12-03 | `Storyboard.target_s` stored, and the voice stage spreads it across the narrated scenes (the same rule as the storyboard) | Sample 04's ~12 s of English narration came out at 19 s: voice reset every scene to 5 s and lost the requested 30 s. Now 30.0 s | 8 |
+| 2026-12-03 | Commercial platforms stay documentation-only `[P]` | README Phase 8 step 3 allows that without free-tier sign-ups; none were made | 8 |
 | 2026-12-03 | No language picker in the UI or API: the language is detected from the text (Arabic share of letters), as the CLI already does | A picker could contradict the text; detection was right on all six samples | 7 |
 | 2026-12-03 | API safety: text ≤ 20,000 chars; job ids `[A-Za-z0-9_-]{1,64}`; downloads resolved and kept inside the job folder; I2V uploads re-encoded through PIL | README Phase 9 security list (input size, path sanitising) | 7 |
 | 2026-12-03 | `Scene.seed` added: regenerating an AI scene bumps it (same prompt + same seed = the same picture); regenerating a stock scene re-ranks with its current pick and every other scene's excluded | Scene-level regeneration has to produce something different without touching other scenes | 6 |
