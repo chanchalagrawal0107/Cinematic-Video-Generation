@@ -1,0 +1,42 @@
+# One GPU server, three containers (docs/SERVER.md). Only the engine is published; Ollama and ComfyUI stay internal.
+#   cp .env.example .env   # set API_KEY (and PEXELS / PIXABAY keys for stock footage)
+#   docker compose up -d --build
+#   docker compose exec ollama ollama pull qwen3:8b
+#   docker compose run --rm -e COMFY=/comfy comfyui bash /setup/setup_models.sh   # model weights → comfy-models volume
+x-gpu: &gpu
+  deploy:
+    resources:
+      reservations:
+        devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+
+services:
+  engine:
+    build: .
+    env_file: .env
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      COMFY_URL: http://comfyui:8188
+    ports: ["8000:8000"]          # put HTTPS (nginx / Caddy) in front for access from outside the LAN
+    volumes:
+      - ./outputs:/app/outputs    # finished videos, storyboards, subtitles
+      - engine-cache:/app/cache   # stock downloads
+      - hf-cache:/root/.cache/huggingface   # Chatterbox, Whisper, SigLIP weights (downloaded on first use)
+    depends_on: [ollama, comfyui]
+    restart: unless-stopped
+    <<: *gpu
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes: [ollama:/root/.ollama]
+    restart: unless-stopped
+    <<: *gpu
+
+  comfyui:
+    build: {context: ., dockerfile: deploy/comfyui.Dockerfile}
+    volumes:
+      - comfy-models:/comfy/models
+      - ./setup_models.sh:/setup/setup_models.sh:ro
+    restart: unless-stopped
+    <<: *gpu
+
+volumes: {engine-cache: {}, hf-cache: {}, ollama: {}, comfy-models: {}}

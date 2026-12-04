@@ -1,0 +1,12 @@
+.env
+.git
+.venv
+outputs
+cache
+models
+samples
+notebooks
+docs
+bench/out
+**/__pycache__
+assets/fonts/NotoSansCJK-Regular.ttc
