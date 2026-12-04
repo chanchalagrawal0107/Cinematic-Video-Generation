@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Downloads every model weight used by the engine into ComfyUI's models folder.
 # Resumable (curl -C -). Usage: COMFY=/path/to/ComfyUI bash setup_models.sh [group...]
-# Groups: wan21 sdxl wan22 ltx ipadapter   (default: all)
+# Groups: wan21 sdxl wan22 ltx ipadapter   (default: all) · fonts (engine side: CJK subtitle font)
 set -euo pipefail
 COMFY="${COMFY:-$HOME/Projects/ComfyUI}"
 M="$COMFY/models"
@@ -32,6 +32,12 @@ ltx() {
 ipadapter() {
   get ipadapter ip-adapter-plus_sdxl_vit-h.safetensors "$HF/h94/IP-Adapter/resolve/main/sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors"
   get clip_vision CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors "$HF/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors"
+}
+
+fonts() {  # CJK subtitle font (19 MB, kept out of git); the other fonts ship in assets/fonts. Not in the default groups.
+  local f
+  f="$(dirname "$0")/assets/fonts/NotoSansCJK-Regular.ttc"
+  [ -f "$f" ] || curl -L --fail --retry 5 -o "$f" https://github.com/notofonts/noto-cjk/raw/main/Sans/OTC/NotoSansCJK-Regular.ttc
 }
 
 for g in "${@:-wan21 sdxl wan22 ltx ipadapter}"; do for x in $g; do "$x"; done; done

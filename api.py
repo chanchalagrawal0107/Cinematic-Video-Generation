@@ -5,9 +5,12 @@ progress %. Single steps (/analyze, /storyboard, /generate/*, /media/search, /vo
 queue and answer when done; ?wait=false returns the task id instead. Files: GET /jobs/{id}/download/{file}.
 
 Run: uvicorn api:app --port 8000 → http://localhost:8000/docs   (python app.py serves this API + the Gradio UI at /ui)
+Auth: with API_KEY set in the environment, every route needs the header `X-API-Key: <API_KEY>` (docs/SERVER.md).
 """
+import os
 import queue
 import re
+import secrets
 import threading
 import time
 import traceback
@@ -16,21 +19,31 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Literal, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Security, UploadFile
 from fastapi.responses import FileResponse
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
 from engine import analyze, compose, generate, pipeline, retrieve, router, subtitles, voice
 from engine.schema import SourceType
-from engine.voice import CFG
+from engine.analyze import CFG, LANGS
 
 MAX_TEXT = 20_000  # characters; the long Sample 05 is ~2,500
 ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 STAGES = {"analyze": 10, "route_retrieve": 10, "render": 55, "qa": 5, "voice": 5, "voice_qa": 5, "compose": 10}  # % of a run
 Aspect = Literal["16:9", "9:16", "1:1"]
+Lang = Literal[tuple(LANGS)]
+API_KEY = os.getenv("API_KEY")  # unset = open (local use); a server must set it (app.py refuses a public bind without)
+
+
+def check_key(key: Optional[str] = Security(APIKeyHeader(name="X-API-Key", auto_error=False))):
+    if API_KEY and not secrets.compare_digest((key or "").encode(), API_KEY.encode()):
+        raise HTTPException(401, "missing or wrong X-API-Key header")
+
 
 app = FastAPI(title="Grids AI Cinematic Engine", version="0.2",
-              description="Arabic/English text → cinematic MP4 (storyboard, stock + local AI visuals, voice, subtitles). "
+              dependencies=[Security(check_key)],
+              description=f"Text in {', '.join(v['name'] for v in LANGS.values())} → cinematic MP4 (storyboard, stock + local AI visuals, voice, subtitles). "
                           "Every GPU step runs on one FIFO worker. Integrate from Laravel, Next.js or mobile over plain HTTP + JSON.")
 
 
@@ -116,7 +129,7 @@ def url(job_id, path):
 # ---------- request bodies ----------
 
 class TextIn(BaseModel):
-    text: str = Field(min_length=1, max_length=MAX_TEXT, description="Arabic (MSA or dialect) or English source text")
+    text: str = Field(min_length=1, max_length=MAX_TEXT, description="source text in any config.yaml language")
 
 
 class StoryboardIn(TextIn):
@@ -124,6 +137,7 @@ class StoryboardIn(TextIn):
     style: str = Field("cinematic realism", max_length=100)
     aspect_ratio: Aspect = "16:9"
     target_s: Optional[float] = Field(None, ge=5, le=600, description="desired length; default = narration length")
+    language: Optional[Lang] = Field(None, description="narration + subtitle language; default: detected from the text")
 
 
 class JobIn(StoryboardIn):
@@ -168,7 +182,7 @@ class SearchIn(BaseModel):
 
 
 class VoiceIn(TextIn):
-    language: Optional[Literal["ar", "en"]] = Field(None, description="default: detected from the text")
+    language: Optional[Lang] = Field(None, description="default: detected from the text")
     speed: float = Field(1.0, ge=0.5, le=2.0)
 
 
@@ -190,7 +204,8 @@ def create_job(req: JobIn):
     jid = req.job_id or new_id("job")
     job_dir(jid, must_exist=False)
     submit("job", lambda: [url(jid, p) for p in pipeline.run(req.text, jid, req.style, req.aspect_ratio, req.mode,
-                                                                req.target_s, req.exports, req.fresh, req.speed)], jid)
+                                                                req.target_s, req.exports, req.fresh, req.speed,
+                                                                req.language)], jid)
     return {"job_id": jid, "status_url": f"/jobs/{jid}"}
 
 
@@ -252,7 +267,7 @@ def download(job_id: str, file: str):
 
 @app.post("/analyze", tags=["steps"])
 def analyze_text(req: TextIn, wait: bool = True):
-    """LLM call 1: semantic analysis + character bible (English values, Arabic names kept)."""
+    """LLM call 1: semantic analysis + character bible (English values, original names kept)."""
     def fn():
         a, _ = analyze.analyze(req.text)
         analyze.unload()
@@ -268,7 +283,8 @@ def make_storyboard(req: StoryboardIn, wait: bool = True):
     d = job_dir(jid, must_exist=False)
 
     def fn():
-        sb = analyze.storyboard(req.text, jid, style=req.style, aspect_ratio=req.aspect_ratio, target_s=req.target_s)
+        sb = analyze.storyboard(req.text, jid, style=req.style, aspect_ratio=req.aspect_ratio, target_s=req.target_s,
+                                language=req.language)
         d.mkdir(parents=True, exist_ok=True)
         pipeline.save(sb)
         return sb.model_dump()
@@ -341,7 +357,7 @@ def media_search(req: SearchIn, wait: bool = True):
 
 @app.post("/voice", tags=["steps"])
 def make_voice(req: VoiceIn, wait: bool = True):
-    """Piper TTS (Arabic with automatic tashkeel, or English) → WAV."""
+    """TTS in the config.yaml voice for the language (Piper; Arabic with automatic tashkeel; Chatterbox for zh/ja/ko) → WAV."""
     tid = new_id("voice")
 
     def fn():

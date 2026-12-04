@@ -25,18 +25,18 @@
 ## 1. What We Build (scope freeze)
 
 ### 1.1 Must have (the PDF's §13.1 minimum prototype plus mandatory conditions)
-- [ ] Arabic text input, with automatic semantic analysis, scene segmentation, a storyboard JSON and cinematic prompts
-- [ ] Stock media retrieval with **semantic reranking**, not keyword-only matching
-- [ ] **At least one locally generated T2V clip**, from self-hosted inference
-- [ ] **At least one Image-to-Video clip**
-- [ ] Character consistency across **3 scenes** (Test Sample 06)
-- [ ] Arabic voiceover, plus English voiceover for Sample 04
-- [ ] Arabic subtitles (RTL, correct shaping), burned in and exported as SRT and VTT
-- [ ] Background music with ducking under narration
-- [ ] Automated FFmpeg composition, with 720p MP4 export in 16:9, 9:16 and 1:1
-- [ ] Scene-level regeneration (one scene, without re-running the whole video)
-- [ ] FastAPI endpoints and a Gradio UI
-- [ ] Research report, model comparison, cost and infrastructure report, and a presentation
+- [x] Arabic text input, with automatic semantic analysis, scene segmentation, a storyboard JSON and cinematic prompts
+- [x] Stock media retrieval with **semantic reranking**, not keyword-only matching
+- [x] **At least one locally generated T2V clip**, from self-hosted inference
+- [x] **At least one Image-to-Video clip**
+- [x] Character consistency across **3 scenes** (Test Sample 06)
+- [x] Arabic voiceover, plus English voiceover for Sample 04
+- [x] Arabic subtitles (RTL, correct shaping), burned in and exported as SRT and VTT
+- [x] Background music with ducking under narration
+- [x] Automated FFmpeg composition, with 720p MP4 export in 16:9, 9:16 and 1:1
+- [x] Scene-level regeneration (one scene, without re-running the whole video)
+- [x] FastAPI endpoints and a Gradio UI
+- [x] Research report, model comparison, cost and infrastructure report, and a presentation
 
 ### 1.2 Out of scope (documented as research or roadmap only)
 1080p+ AI generation, 14B+ video models (Wan 14B, HunyuanVideo, Mochi, SkyReels-V2-14B), LoRA training, multi-tenant SaaS, auth/billing, a production UI, and a full long-form video for Sample 05 (we produce only a representative segment).
@@ -97,22 +97,23 @@ API: api.py (FastAPI) · UI: app.py (Gradio) · Orchestrator/CLI: engine/pipelin
 grids-ai-cinematic-engine/
 ├─ README.md                  ← this plan (single source of truth)
 ├─ requirements.txt
-├─ setup_models.sh            ← resumable download of all ComfyUI model weights
-├─ bench/smoke.py             ← Phase 1 smoke tests → bench/results.jsonl (phase3/4/5.py: per-phase evidence)
+├─ setup_models.sh            ← resumable download of all ComfyUI model weights (+ `fonts`: CJK subtitle font)
+├─ Dockerfile, docker-compose.yml, deploy/comfyui.Dockerfile   ← server deployment (docs/SERVER.md)
+├─ bench/smoke.py             ← Phase 1 smoke tests → bench/results.jsonl (phase3/4/5/8/9 .py: per-phase evidence; phase9_cost.py: cost tables)
 ├─ .env.example               ← PEXELS_API_KEY=, PIXABAY_API_KEY=
 ├─ .gitignore                 ← .env, outputs/, models/, cache/
 ├─ config.yaml                ← mode, max_ai_clips, rerank/QA thresholds, allow_share_alike
 ├─ engine/
 │  ├─ schema.py               ← Pydantic: Analysis, Character, Scene, Storyboard
-│  ├─ analyze.py              ← LLM calls + system prompts (Arabic-aware)
+│  ├─ analyze.py              ← language detection, clauses, LLM calls + system prompts
 │  ├─ router.py               ← per-scene mode selection
 │  ├─ retrieve.py             ← Pexels/Pixabay/Commons/Openverse search, SigLIP rerank + not-footage filter, cache, licences, QA
 │  ├─ generate.py             ← ComfyUI client: T2I, T2V, I2V; unload/free
 │  ├─ voice.py                ← TTS per scene, durations, Whisper QA
-│  ├─ subtitles.py            ← SRT / VTT / ASS writers, Arabic line-wrapping
+│  ├─ subtitles.py            ← SRT / VTT / ASS writers, RTL + CJK line-wrapping
 │  ├─ compose.py              ← FFmpeg graph: clips, Ken Burns, xfade, audio mix, burn subs
 │  └─ pipeline.py             ← orchestration + CLI: python -m engine.pipeline samples/inputs/01.txt
-├─ api.py                     ← FastAPI
+├─ api.py                     ← FastAPI (X-API-Key auth when API_KEY is set)
 ├─ app.py                     ← Gradio UI
 ├─ comfy_workflows/           ← API-format JSON: t2i_sdxl.json, t2i_ipadapter.json, t2v_wan.json, i2v.json
 ├─ notebooks/                 ← 01_llm_arabic_eval, 02_video_models_bench, 03_consistency_i2v, 04_retrieval_rerank
@@ -123,6 +124,7 @@ grids-ai-cinematic-engine/
 ├─ docs/
 │  ├─ REPORT.md               ← Deliverable 01 (technical research document)
 │  ├─ MODEL_COMPARISON.md     ← Deliverable 02
+│  ├─ SERVER.md               ← dedicated-server deployment, modules, API usage, languages, sync
 │  ├─ COST_INFRA.md           ← Deliverable 06
 │  └─ PRESENTATION.md         ← Deliverable 07 outline / slides source
 └─ outputs/                   ← gitignored; final videos linked from README §11
@@ -328,7 +330,7 @@ grids-ai-cinematic-engine/
 **✅ Checkpoint C7 — Interfaces**
 - [x] A Swagger `/docs` full-job run succeeds; status polling shows the stages (`POST /jobs` over HTTP on unseen Arabic text, `fast_demo`: 556 s, polling showed analyze → route_retrieve → render → voice → voice_qa → compose; job `c7_palm_grove_ar`)
 - [x] The Gradio UI runs a full Arabic job and regenerates one scene (new Arabic text, `fast_demo`: 502 s, 27.5 s video, WER 0.03; S03 of `c7_palm_grove_ar` regenerated from the UI in 61 s, QA 0.047 → 0.126, other scenes byte-identical)
-- [ ] Commit `checkpoint: C7 api-ui`
+- [x] Commit `checkpoint: C7 api-ui` (7a9686f)
 
 ---
 
@@ -351,7 +353,7 @@ grids-ai-cinematic-engine/
 - [x] All six sample outputs exist and are linked in §11
 - [x] The benchmark table is filled in with `[M]` values for every tested model (`docs/MODEL_COMPARISON.md` §5.10, `notebooks/02_video_models_bench.ipynb`)
 - [x] `timings.json` exists for each sample
-- [ ] Commit `checkpoint: C8 samples`
+- [x] Commit `checkpoint: C8 samples` (4040d18)
 
 ---
 
@@ -368,12 +370,14 @@ grids-ai-cinematic-engine/
 4. **Demo rehearsal:** with a **new Arabic paragraph** never used before, time a fast-demo run in Gradio end to end. Rehearse twice. Keep a backup screen recording.
 5. Final README pass: fill in §11 links and tick every box in §10.
 
+**Done (2026-12-04):** `docs/COST_INFRA.md`, `docs/REPORT.md` and `docs/PRESENTATION.md` written; the cost tables come from `bench/phase9_cost.py`. Rehearsal: an unseen Arabic paragraph (a potter in his workshop), `fast_demo`, run twice through the server's job queue (the same queue and pipeline the Gradio button uses): **15.9 min and 10.6 min** end to end, WER 0.085 / 0.106 (§11). The screen recording is the user's to make.
+
 **✅ Checkpoint C9 — Ready to submit**
-- [ ] All seven deliverables present (§9 table)
-- [ ] All mandatory conditions ticked (§10)
-- [ ] A clean clone plus the README install steps works (re-run Phase 0 steps 3–4 in a fresh folder)
-- [ ] No keys in git history (`git log -p | findstr /i "api_key"` is empty)
-- [ ] Tag `v1.0`
+- [x] All seven deliverables present (§9 table)
+- [x] All mandatory conditions ticked (§10)
+- [x] A clean clone plus the README install steps works (re-run Phase 0 steps 3–4 in a fresh folder): `git clone` of e32b29e → fresh `py -3.11` venv → `pip install -r requirements.txt` → torch 2.6.0+cu124, `cuda True`, `engine.pipeline` and `api` import (2026-12-04)
+- [x] No keys in git history: `git log -p --all` mentions `api_key` only as variable names and empty `.env.example` placeholders; `.env` was never tracked
+- [ ] Tag `v1.0` (user)
 
 ---
 
@@ -417,14 +421,14 @@ Evaluation weight focus: Arabic & semantics **20%** (Phase 2 eval, reranker) · 
 ---
 
 ## 10. Mandatory Conditions Checklist (PDF §19) — must all be ✅ before submission
-- [ ] Arabic content supported end to end (input → analysis → narration → subtitles)
-- [ ] Generated scenes match the original meaning (Phase 2 eval + SigLIP QA scores)
-- [ ] Genuine AI-generated video footage included (local T2V and I2V clips)
-- [ ] Stock footage clearly distinguished from AI footage (on-screen labels + `source_type` in JSON)
-- [ ] At least one video model tested with self-hosted inference (Wan2.1 / LTX on the RTX 3050)
-- [ ] Not dependent on any commercial video API (none used in the pipeline)
-- [ ] Source code and technical explanations provided
-- [ ] The workflow can be explained and reproduced (install steps + CLI + demo rehearsal)
+- [x] Arabic content supported end to end (input → analysis → narration → subtitles): Samples 01, 02, 03, 05 and two unseen texts (C7, C9 rehearsal)
+- [x] Generated scenes match the original meaning (Phase 2 eval + SigLIP QA scores): recall 0.979, narration verbatim by construction, QA score per scene in every `storyboard.json`
+- [x] Genuine AI-generated video footage included (local T2V and I2V clips): `bench/out/wan21_t2v.mp4`, `bench/out/wan22_i2v.mp4`, plus T2V/I2V scenes in Samples 01–06
+- [x] Stock footage clearly distinguished from AI footage (on-screen labels + `source_type` in JSON): corner label on every scene, `source_type` / `provider` / `license` per scene
+- [x] At least one video model tested with self-hosted inference (Wan2.1 / LTX on the RTX 3050): Wan 2.1, Wan 2.2, LTX T2V and I2V (`docs/MODEL_COMPARISON.md` §5)
+- [x] Not dependent on any commercial video API (none used in the pipeline): commercial platforms are documentation-only `[P]`
+- [x] Source code and technical explanations provided: `engine/`, `api.py`, `app.py`, `docs/REPORT.md`, `docs/MODEL_COMPARISON.md`, `docs/COST_INFRA.md`, `docs/SERVER.md`
+- [x] The workflow can be explained and reproduced (install steps + CLI + demo rehearsal): §11 Install & Run, clean-clone install checked, two timed rehearsals (§11)
 
 ---
 
@@ -441,22 +445,38 @@ Videos are in `outputs/` and `bench/out/` (gitignored: large binaries). Every jo
 | Sample 06 consistency | `outputs/06_character_en/final_16x9.mp4` · `docs/img/consistency_06.jpg` | 26.5 s | hybrid | 3 keyframe→I2V of Salem (house → lane → garden) · 1 Wan2.1 T2V closing shot · card · WER 0.01 |
 | Standalone T2V | `bench/out/wan21_t2v.mp4` (+ `bench_p2/p3_wan21_t2v.mp4`) | 2.1 s | Wan2.1 T2V 1.3B | 832×480, 33 frames, 453 s on the RTX 3050 |
 | Standalone I2V | `bench/out/wan22_i2v.mp4` (+ `bench_p2/p3_wan22_i2v.mp4`) | 1.4–2.0 s | Wan2.2 TI2V 5B Q4 | from the SDXL frame `bench/out/sdxl/smoke_sdxl_00001_.png` |
+| C9 rehearsal ×2 (unseen AR) | `outputs/c9_rehearsal1_potter_ar/final_16x9.mp4`, `outputs/c9_rehearsal2_potter_ar/final_16x9.mp4` | 42.2 s / 39.6 s | fast_demo | **15.9 / 10.6 min** end to end (cold vs warm caches) · 6+1 and 5+1 stills+stock · same potter in every scene · WER 0.085 / 0.106 |
+| Chinese (multilingual) | `outputs/07_lantern_zh/final_16x9.mp4` | 30.0 s | fast_demo | Chatterbox zh voice, CJK subtitles with kinsoku line breaks |
+| Hindi finance text (stress test) | `outputs/08_homeloan_hi/final_16x9.mp4` | 106.3 s | hybrid | 19 scenes, 63 min; abstract advice → 0 stock hits, 17 stills + 2 T2V, a "presenter" that changes per scene (REPORT §19) · WER 0.24 |
 
 QA flags (SigLIP below threshold) that remain: 01 S02 (I2V drift at the end) and S06; 03 S01/S02/S03/S05; 04 S02; 05-segment S03; 06 S02/S03. Checked by eye: all but 01 S02 show their scene; `qa_threshold_ai` 0.10 is strict for landscapes (README §12, MODEL_COMPARISON §5.10).
 
-### Install & Run *(finalize in Phase 9)*
+### Install & Run
+Prerequisites (Phase 0): NVIDIA driver, Python 3.11, FFmpeg full build (gyan.dev: libass, xfade, zoompan, sidechaincompress, loudnorm), Ollama, Git Bash. About 40 GB of disk for model weights.
 ```powershell
+# 1. Engine
 git clone <repo>; cd grids-ai-cinematic-engine
 py -3.11 -m venv .venv; .venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env   # add PEXELS_API_KEY, PIXABAY_API_KEY
+pip install -r requirements.txt          # torch 2.6 cu124 + chatterbox, piper, faster-whisper, fastapi, gradio
+copy .env.example .env                   # optional: PEXELS_API_KEY, PIXABAY_API_KEY (keyless Commons/Openverse otherwise)
 ollama pull qwen3:8b
-# start ComfyUI (portable) and place models per comfy_workflows/README notes
-python -m engine.pipeline samples/inputs/01_fisherman_ar.txt   # CLI (resumes a job; --fresh, --export 9:16 1:1)
-python -m engine.pipeline --regenerate 01_fisherman_ar S04     # redo one scene (--prompt, --source, --narration)
+
+# 2. ComfyUI in its own venv, next to this repo (../ComfyUI), with the two custom nodes the workflows use
+git clone https://github.com/comfyanonymous/ComfyUI ..\ComfyUI
+git clone https://github.com/city96/ComfyUI-GGUF ..\ComfyUI\custom_nodes\ComfyUI-GGUF
+git clone https://github.com/cubiq/ComfyUI_IPAdapter_plus ..\ComfyUI\custom_nodes\ComfyUI_IPAdapter_plus
+#    (tested commits: ComfyUI 77a66bf, GGUF 6ea2651, IPAdapter a0f451a; see deploy/comfyui.Dockerfile)
+#    install ComfyUI's requirements.txt + ComfyUI-GGUF's into that venv, then start it: python main.py  (http://127.0.0.1:8188)
+bash setup_models.sh                     # Git Bash: ~33 GB of weights into ../ComfyUI/models, resumable
+bash setup_models.sh fonts               # CJK subtitle font (only for zh / ja / ko)
+
+# 3. Run
 python app.py          # UI http://127.0.0.1:8000/ui + API http://127.0.0.1:8000/docs (one process, one GPU queue)
+python -m engine.pipeline samples/inputs/01_fisherman_ar.txt   # CLI (resumes a job; --fresh, --mode, --language, --export 9:16 1:1)
+python -m engine.pipeline --regenerate 01_fisherman_ar S04     # redo one scene (--prompt, --source, --narration)
 uvicorn api:app --port 8000                                    # API only
 ```
+Linux server with Docker: [docs/SERVER.md](docs/SERVER.md). Self-checks: `python bench/test_router.py`, `python bench/test_generate.py`, `python bench/test_languages.py`.
 
 ---
 
@@ -525,10 +545,23 @@ uvicorn api:app --port 8000                                    # API only
 | 2026-12-03 | "Historically inspired" disclaimer card (`config.yaml` `disclaimer`) burned in for the first 4.5 s whenever the analysis says `content_type: historical` (Samples 02, 06) | PDF: speculative historical visuals must be labelled; a top-centre overlay keeps the narration timeline unchanged | 8 |
 | 2026-12-03 | Benchmark = Phase 1's fisherman prompt + 2 new prompts (souk, rain on a river) with identical settings; subjective 1–5 scores come from first/middle/last-frame contact sheets and are marked as one reviewer's judgement | Reuses 25 min of measured Phase 1 runs; frames are reviewable, motion is only partly visible in stills | 8 |
 | 2026-12-03 | `Storyboard.target_s` stored, and the voice stage spreads it across the narrated scenes (the same rule as the storyboard) | Sample 04's ~12 s of English narration came out at 19 s: voice reset every scene to 5 s and lost the requested 30 s. Now 30.0 s | 8 |
+| 2026-12-03 | Scenes with **two or more** recurring characters skip IP-Adapter (plain SDXL with every bible in the prompt); one character keeps its reference keyframe | User test (girl + grandfather): one reference applied to the whole frame turned the grandfather into a second copy of the girl. After the fix both people appear, but SDXL swaps clothing between them (the yellow raincoat went to the grandfather). Proper fix = regional IP-Adapter (one reference per masked region), roadmap | 8 |
 | 2026-12-03 | Commercial platforms stay documentation-only `[P]` | README Phase 8 step 3 allows that without free-tier sign-ups; none were made | 8 |
 | 2026-12-03 | No language picker in the UI or API: the language is detected from the text (Arabic share of letters), as the CLI already does | A picker could contradict the text; detection was right on all six samples | 7 |
 | 2026-12-03 | API safety: text ≤ 20,000 chars; job ids `[A-Za-z0-9_-]{1,64}`; downloads resolved and kept inside the job folder; I2V uploads re-encoded through PIL | README Phase 9 security list (input size, path sanitising) | 7 |
+| 2026-12-04 | **10 languages** (ar, en, he, ur, es, pt, nl, zh, ja, ko; Hindi added the same day → 11) from one `config.yaml` `languages` table (voice, font, RTL, ISO 639-2, words/s, disclaimer); adding a language = one row. Detection by script (Hangul / kana / Han / Hebrew / Urdu-only letters / Arabic), Latin languages by a stopword vote; API, UI and CLI take an optional `language` override. **Replaces the 2026-12-03 "no language picker" decision** | Client feedback (Dec 4): server use in Arabic, Hebrew, Spanish, Dutch, Portuguese, Urdu, Chinese, Korean, Japanese, English "and any other language". With four Latin-script languages, detection alone can't be trusted on short texts | 9 |
+| 2026-12-04 | Voices: Piper for ar, en, he, ur, es, pt, nl (nl_NL-**pim**: WER 0.05 vs mls 0.38, which dropped a sentence); **Chatterbox Multilingual (MIT) for zh, ja, ko**, at temperature 0.5 with a runaway check (take > 2.5× expected length → next seed) | Piper's ja/ko voices are CC BY-NC-SA and its zh dataset licence is unknown (repo gone). Chatterbox zh at the default temperature 0.8 added ~20 s of babble after a 4 s line; at 0.5: WER 0.03. Chatterbox he scored 0.89, so Hebrew stays on Piper. Measured table: docs/SERVER.md §5 (`bench/languages_av.py`) | 9 |
+| 2026-12-04 | WER tokens: Chinese, Japanese and Korean are scored per character (CER); Whisper gets a Simplified-Chinese prompt. `num2words` is skipped for languages it lacks (zh, ur) | Space-split WER is 1.0 for any unspaced sentence; Korean spacing varies ("밀어 넣었다"); Whisper wrote Traditional characters for Mandarin audio. The missing num2words converter raised inside `wave.open`, which masked it as "# channels not specified" | 9 |
+| 2026-12-04 | Subtitles: RLM for every `rtl` language; zh/ja break after punctuation (，。、…) when the lines fit, else balanced at any character, and a line never starts with closing punctuation (kinsoku); zh/ja/ko lines hold 40% of the characters (≈16 per line at 16:9). Fonts: Noto Sans (Latin, labels), Noto Sans Hebrew, Noto Naskh Arabic (also **Urdu**), Noto Sans CJK (19 MB, `setup_models.sh fonts`, not in git) | Arial isn't on a Linux server. Noto Nastaliq Urdu rendered tiny and broken in libass; Naskh is readable. Checked on burned frames for all 10 languages. The first Chinese video showed a line starting with "，" | 9 |
+| 2026-12-04 | **Hindi** (`hi`): Piper hi_IN-**rohan** (IndicTTS, CC BY 4.0 + IIT Madras EULA), Noto Sans Devanagari, Devanagari detection, "।" / "॥" as clause ends. WER tokens now drop punctuation by Unicode category instead of `[^\w]` | User request. Measured WER 0.21–0.29 vs Chatterbox hi 0.50 (mispronounced नाव, समुद्र); Piper pratham / priyamvada are CC BY-NC-SA. Devanagari vowel signs (ि ं) aren't `\w`, so the old tokenizer cut every Hindi word into pieces | 9 |
+| 2026-12-04 | A subtitle cue never spans a sentence end (. ! ? ؟ ۔ । 。 ！ ？); within a sentence cues stay balanced as before | Hindi check: a cue ended at "धकेल" and the next began "दिया।". Same cue count and timing on all six samples (their scenes are single sentences) | 9 |
+| 2026-12-04 | Analysis gets the **source language** ("Source language: Chinese") and the bible rule now says: the image model sees only the bible, so it names the ethnicity/region and regional clothing; with no place in the text, people follow the source language's culture | First Chinese video (red lantern, stone bridge, tea house): the boatman's bible was "old man … simple clothing, worn hat" and SDXL drew a Western man in a cowboy hat; `name_original` came back in Arabic. After: "old Chinese man … traditional dark blue cotton jacket, bamboo hat", "老船夫"; Sample 01 → "Arab man … linen shirt", Sample 06 Salem in a thobe | 9 |
+| 2026-12-04 | **Server deployment:** `API_KEY` → `X-API-Key` on every route, and the UI login; `HOST`/`PORT` env; `app.py` refuses a non-local bind without a key. `Dockerfile` (engine) + `deploy/comfyui.Dockerfile` (pinned ComfyUI + GGUF + IPAdapter commits) + `docker-compose.yml` (engine, Ollama, ComfyUI on one GPU; only the engine is published). Guide: `docs/SERVER.md` | Client asked how to run it on their own server, fully under their control. Everything already talks over HTTP, so the three servers become three containers without code changes. Docker files not built yet (no Docker on the dev laptop) | 9 |
 | 2026-12-03 | `Scene.seed` added: regenerating an AI scene bumps it (same prompt + same seed = the same picture); regenerating a stock scene re-ranks with its current pick and every other scene's excluded | Scene-level regeneration has to produce something different without touching other scenes | 6 |
+| 2026-12-04 | Cost projections come from one small model (`bench/phase9_cost.py`): measured unit costs per scene × scene count (6 s per scene), 50% stock misses, 30% character scenes, the hybrid T2V/I2V caps, 5% retries. It asserts it lands inside the measured hybrid (17–32 min) and fast_demo (8–11 min) ranges. Cloud = laptop seconds ÷ an assumed speed-up (4090/L40S 4.5×, from Wan's published 4090 time) × $/h checked 2026-12-04 | No cloud GPU was rented; one transparent, reproducible model beats hand-filled tables. Every cloud figure is `[P]` | 9 |
+| 2026-12-04 | Demo rehearsal driven through `POST /jobs` on the running server, not by clicking the UI | The Gradio button submits the same job to the same queue and pipeline (C7 proved the UI path); a script can time it exactly and log GPU power. The screen recording stays with the user | 9 |
+| 2026-12-04 | REPORT.md follows the §17 heading list written in this README (Phase 9 step 2); PRESENTATION.md has one slide per likely Deliverable 07 question | The PDF brief isn't in the repo; the README list is the copy of record. Check the 10 slide questions against the PDF before presenting | 9 |
+| 2026-12-04 | Rehearsal findings, kept as known limits: the LLM read «أخواتها» (the jar's "sisters" = the other jars) as a character, and labelled a timeless potter story `historical`, so the disclaimer card showed; the opening aerial was European farmland | Idioms and period are beyond a literal analysis prompt; the per-scene regenerate covers the shot, and the disclaimer is harmless | 9 |
 
 ## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*
 - WhisperX word-level karaoke subtitles
@@ -536,4 +569,5 @@ uvicorn api:app --port 8000                                    # API only
 - Remotion templates for titles
 - RIFE frame interpolation for smoother stretched clips
 - Subject-aware cropping for the 9:16 / 1:1 exports (keep the character in frame)
-- Docker image build and cloud deploy
+- Docker image build test on a Linux GPU server (files written 2026-12-04, not built yet)
+- Second-language subtitles (e.g. Arabic narration + English subtitles) via LLM translation of the cues

@@ -2,26 +2,47 @@
 
 Each scene's subtitle (the verbatim source text) is wrapped at word boundaries into lines of ≤42 characters, two lines
 per cue. Cue boundaries inside a scene sit in the pause between the real spoken words (Whisper word times from the QA
-pass, words.json); without them the scene's audio time is shared between cues by character count. Arabic lines start with RLM
-(U+200F) so players lay out punctuation right-to-left. The ASS file is what Phase 6 burns in (font from assets/fonts).
+pass, words.json); without them the scene's audio time is shared between cues by character count. Right-to-left lines
+(Arabic, Hebrew, Urdu) start with RLM (U+200F) so players lay out punctuation right-to-left. Chinese and Japanese wrap at
+any character, and Chinese / Japanese / Korean lines hold 40% of the characters (full-width glyphs). The ASS file is what
+Phase 6 burns in (font per language from config.yaml `languages`, files in assets/fonts).
 """
 import json
 import math
+import re
 import textwrap
 from pathlib import Path
 
 from engine import voice
-from engine.voice import CFG, ROOT
+from engine.analyze import CFG, LANGS, ROOT, UNSPACED
 
 RLM = "\u200f"
 LINE_CHARS = {"16:9": 42, "9:16": 28, "1:1": 32}  # narrow frames get shorter lines
 PLAY_RES = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (720, 720)}
+WIDE = ("zh", "ja", "ko")  # full-width glyphs: ~16 per line at 16:9 (Netflix: zh/ko 16, ja 13)
+NO_START = "，。、；：！？）」』”’》"  # Chinese/Japanese punctuation that may not start a line
+SENTENCE_END = re.compile(r"(?<=[.!?؟۔।॥])\s+|(?<=[。！？])")  # Latin "." only before a space: "3.5" stays whole
 
 
-def wrap(text, width):
-    """Balanced lines: '50 chars' becomes 25+25, not 42+8."""
+def wrap(text, width, unspaced=False):
+    """Balanced lines: '50 chars' becomes 25+25, not 42+8. unspaced (Chinese, Japanese): break after punctuation when the
+    lines still fit, else balanced at any character; never start a line with closing punctuation (kinsoku)."""
     n = math.ceil(len(text) / width)
-    return textwrap.wrap(text, min(width, math.ceil(len(text) / n) + 6), break_long_words=False)
+    w = min(width, math.ceil(len(text) / n) + (0 if unspaced else 6))
+    if not unspaced:
+        return textwrap.wrap(text, w, break_long_words=False)
+    spaced = re.sub(f"([{NO_START}])", r"\1 ", text)  # a space after punctuation = a break point for textwrap
+    lines = [re.sub(f"([{NO_START}]) ", r"\1", ln) for ln in textwrap.wrap(spaced, width, break_long_words=False)]
+    if len(lines) > n or max(map(len, lines)) > width:  # no punctuation break fits: balanced lines, broken anywhere
+        lines = [re.sub(f"([{NO_START}]) ", r"\1", ln) for ln in textwrap.wrap(spaced, w, break_long_words=True)]
+    for i in range(1, len(lines)):
+        while lines[i] and lines[i][0] in NO_START:
+            lines[i - 1], lines[i] = lines[i - 1] + lines[i][0], lines[i][1:]
+    return [ln for ln in lines if ln]
+
+
+def rlm(lang):
+    return RLM if LANGS[lang].get("rtl") else ""
 
 
 def _letters(text):
@@ -55,8 +76,9 @@ def cues(sb, words=()):
     for t, s in zip(voice.starts(sb), sb.scenes):
         if not (s.subtitle and s.audio_path):
             continue
-        w = LINE_CHARS[sb.aspect_ratio]
-        chunks = [wrap(piece, w) for piece in wrap(s.subtitle, 2 * w)]  # balanced cues of ≤2 lines: no one-word orphan cue
+        w, cut = round(LINE_CHARS[sb.aspect_ratio] * (0.4 if sb.language in WIDE else 1)), sb.language in UNSPACED
+        # A cue never spans a sentence end; within a sentence, balanced cues of ≤2 lines (no one-word orphan cue).
+        chunks = [wrap(piece, w, cut) for sent in SENTENCE_END.split(s.subtitle) if sent for piece in wrap(sent, 2 * w, cut)]
         t0, span = t + voice.LEAD_S, voice.wav_seconds(ROOT / s.audio_path)
         ends = len(chunks) > 1 and boundaries(chunks, t0, t0 + span, words)
         if not ends:  # share the time by character count
@@ -65,7 +87,7 @@ def cues(sb, words=()):
                 acc += span * len(" ".join(c)) / total
                 ends.append(acc)
         for a, b, c in zip([t0, *ends], [*ends, t0 + span], chunks):
-            out.append((a, b, [RLM + ln if sb.language == "ar" else ln for ln in c]))
+            out.append((a, b, [rlm(sb.language) + ln for ln in c]))
     return out
 
 
@@ -98,19 +120,18 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,{c['font'][sb.language]},{c['size']},{c['color']},&H000000FF,{c['box']},{c['box']},0,0,0,0,100,100,0,0,3,8,0,{c['alignment']},40,40,{c['margin_v']},1
-Style: Card,{c['font'][sb.language]},{c['card_size']},&H00FFFFFF,&H000000FF,&H90000000,&H90000000,0,0,0,0,100,100,0,0,3,14,0,8,60,60,70,1
-Style: Label,Arial,{c['label_size']},&H30FFFFFF,&H000000FF,&HA0000000,&HA0000000,0,0,0,0,100,100,0,0,3,4,0,9,16,16,14,1
+Style: Default,{LANGS[sb.language]['font']},{c['size']},{c['color']},&H000000FF,{c['box']},{c['box']},0,0,0,0,100,100,0,0,3,8,0,{c['alignment']},40,40,{c['margin_v']},1
+Style: Card,{LANGS[sb.language]['font']},{c['card_size']},&H00FFFFFF,&H000000FF,&H90000000,&H90000000,0,0,0,0,100,100,0,0,3,14,0,8,60,60,70,1
+Style: Label,Noto Sans,{c['label_size']},&H30FFFFFF,&H000000FF,&HA0000000,&HA0000000,0,0,0,0,100,100,0,0,3,4,0,9,16,16,14,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     nl = r"\N"  # ASS hard line break
-    rlm = RLM if sb.language == "ar" else ""
     clean = lambda t: t.translate({ord("{"): "(", ord("}"): ")", ord("\\"): "/"})  # noqa: E731  ASS override characters
     return (head + "".join(f"Dialogue: 0,{cs_ts(a)},{cs_ts(b)},Default,,0,0,0,,{nl.join(ls)}\n" for a, b, ls in cs)
             + "".join(f"Dialogue: 1,{cs_ts(a)},{cs_ts(b)},Label,,0,0,0,,{clean(t)}\n" for a, b, t in labels)
-            + "".join(f"Dialogue: 2,{cs_ts(a)},{cs_ts(b)},Card,,0,0,0,,{{\\fad(500,700)}}{rlm}{clean(t)}\n"
+            + "".join(f"Dialogue: 2,{cs_ts(a)},{cs_ts(b)},Card,,0,0,0,,{{\\fad(500,700)}}{rlm(sb.language)}{clean(t)}\n"
                       for a, b, t in ([card] if card else [])))
 
 
@@ -132,6 +153,9 @@ def write_all(sb, job_dir):
 
 if __name__ == "__main__":  # self-check
     assert _ts(3661.5) == "01:01:01,500" and wrap("a" * 20 + " " + "b" * 29, 42) == ["a" * 20, "b" * 29]
+    assert wrap("傍晚时分，老船夫把一盏红灯笼挂在船头。", 16, True) == ["傍晚时分，", "老船夫把一盏红灯笼挂在船头。"]  # at "，"
+    assert wrap("黎明时分，老渔夫把他的小船推进了平静的大海。", 16, True) == ["黎明时分，老渔夫把他", "的小船推进了平静的大海。"]
+    assert wrap("一二三四五六七八九十。一二三四五六七八九", 10, True)[0].endswith("。")  # "。" never starts a line
     # 2 chunks of equal length; the speaker pauses 2.0-3.0 s after word 2 → the cue switches in that pause, not at 2.5
     ws = [("aaaa", 0.0, 0.5), ("bbbb", 0.5, 2.0), ("cccc", 3.0, 3.5), ("dddd", 3.5, 4.0)]
     assert boundaries([["aaaa bbbb"], ["cccc dddd"]], 0.0, 4.0, ws) == [2.5]

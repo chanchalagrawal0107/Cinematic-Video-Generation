@@ -10,6 +10,7 @@ TEXTS = {
     "ar": "مع بزوغ الفجر، دفع الصياد العجوز قاربه الصغير إلى البحر الهادئ. اصطاد 3 أسماك قبل شروق الشمس.",
     "en": "At dawn, the old fisherman pushed his small boat into the calm sea. He caught 3 fish before the sun rose.",
     "he": "עם שחר, הדייג הזקן דחף את סירתו הקטנה אל הים השקט. הוא תפס 3 דגים לפני שהשמש זרחה.",
+    "hi": "सुबह होते ही, बूढ़े मछुआरे ने अपनी छोटी नाव को शांत समुद्र में धकेल दिया। सूरज उगने से पहले उसने 3 मछलियाँ पकड़ लीं।",
     "es": "Al amanecer, el viejo pescador empujó su pequeña barca hacia el mar en calma. Pescó 3 peces antes de que saliera el sol.",
     "nl": "Bij zonsopgang duwde de oude visser zijn kleine boot de kalme zee in. Hij ving 3 vissen voordat de zon opkwam.",
     "pt": "Ao amanhecer, o velho pescador empurrou seu pequeno barco para o mar calmo. Ele pescou 3 peixes antes de o sol nascer.",

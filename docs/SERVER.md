@@ -103,6 +103,7 @@ Set the language per request with `language`, or leave it out to detect it from 
 | `en` | English | Piper lessac | Blizzard licence² | 0.05 | Noto Sans | LTR |
 | `he` | Hebrew | Piper saspeech | see dataset² | 0.33 | Noto Sans Hebrew | RTL |
 | `ur` | Urdu | Piper fasih | MIT | 0.33–0.46³ | Noto Naskh Arabic | RTL |
+| `hi` | Hindi | Piper rohan | CC BY 4.0 (IIT Madras IndicTTS)² | 0.21–0.29³ | Noto Sans Devanagari | LTR |
 | `es` | Spanish | Piper davefx | CC0 | 0.04 | Noto Sans | LTR |
 | `pt` | Portuguese (BR) | Piper faber | CC0 | 0.09 | Noto Sans | LTR |
 | `nl` | Dutch | Piper pim | CC0 | 0.05 | Noto Sans | LTR |
@@ -112,7 +113,7 @@ Set the language per request with `language`, or leave it out to detect it from 
 
 ¹ Whisper `medium` transcript of the generated voice compared with the source text, on a two-sentence test (`bench/languages_av.py`). The measure is word error rate, and character error rate for Chinese, Japanese and Korean. 0 = perfect. A high number can come from Whisper itself, not only the voice: Whisper's Hebrew and Urdu are weaker.
 ² Check the dataset terms before commercial use.
-³ Piper's Urdu voice varies from take to take. Most mismatches are spelling variants in Whisper's Urdu.
+³ Piper's Urdu and Hindi voices vary from take to take. Most mismatches are spelling variants in Whisper's Urdu / Hindi (सुबा vs सुबह, शान्त vs शांत).
 ⁴ The Korean audio is correct. The 0.19 came only from word spacing ("밀어 넣었다" vs "밀어넣었다"); Korean is now scored per character.
 
 **Adding a language** means adding one row to `config.yaml` `languages`. The row gives:
@@ -123,7 +124,7 @@ Set the language per request with `language`, or leave it out to detect it from 
 - the speech rate
 - the disclaimer text
 
-Whisper (QA) and the LLM already cover about 100 languages. The Piper voices for Japanese and Korean (CC BY-NC-SA) and Chinese (unknown licence) are not used, because they are not cleared for commercial use.
+Whisper (QA) and the LLM already cover about 100 languages. Some voices are not used because they are not cleared for commercial use: Piper's Japanese, Korean and two of its Hindi voices (CC BY-NC-SA), and its Chinese voice (unknown licence). Chatterbox Hindi was measured too, but its error rate was 0.50 against Piper's 0.21–0.29.
 
 ## 6. How the sync works
 
@@ -131,7 +132,7 @@ Everything follows one timeline, so the voice, subtitles, pictures and music can
 
 1. **The narration is the source text, word for word.** The text is split into clauses, and each scene narrates its own clauses in order.
 2. **Scene lengths come from the real audio.** Each scene is voiced separately and lasts its audio length + 0.4 s, or longer if a total length was requested. Scene *k* starts at the sum of the earlier scene lengths.
-3. **Subtitles follow the spoken words.** Whisper times every spoken word. A subtitle changes in the pause between two words, not at a guessed point.
+3. **Subtitles follow the spoken words.** Whisper times every spoken word. A subtitle changes in the pause between two words, not at a guessed point, and one subtitle never runs across the end of a sentence.
 4. **Pictures fit the scene exactly.** Each clip is cut, slowed or looped to its scene's length. Transitions start exactly at the scene boundaries, so the video length equals the narration length (checked on every render).
 5. **Music is lowered automatically while someone speaks**, then the whole mix is normalised to broadcast loudness (−16 LUFS).
 6. **Delivery:** subtitles are burned into the video, also included as a separate subtitle track tagged with the language, and delivered as `.srt` / `.vtt` files.
@@ -152,6 +153,6 @@ Everything follows one timeline, so the voice, subtitles, pictures and music can
 
 - **Docker:** the Docker files follow the setup tested on the development machine but have not yet been built on a Linux server. The first deployment should be done together.
 - **Language detection:** Spanish, Portuguese, Dutch and English are told apart by common words, so send `language` for very short texts.
-- **Subtitle line breaks:** Chinese and Japanese lines break at any character, with no line-start punctuation rule.
+- **People's appearance:** when the text doesn't say where it takes place, the people follow the culture of the text's language (an Arabic text gets Arab characters). State the place or people in the text to get anything else.
 - **Chatterbox:** it can run on after the text. A runaway take (over 2.5× the expected length) is re-done automatically with a new seed.
 - **Throughput:** one GPU = one job at a time.

@@ -160,6 +160,16 @@ def make_reference(char, job_dir, n=4):
     return scores
 
 
+def keyframe(prompt, cast, out, neg=NEG, seed=0, w=1024, h=576, weight=0.6, start_at=0.2):
+    """Scene keyframe. cast = the scene's characters that have a reference image.
+    One → IP-Adapter from it (identity kept). Two or more → plain SDXL: one reference applies to the whole frame and
+    turns everyone into that character (measured: a grandfather drawn as a second copy of the girl), and per-character
+    masks are roadmap. Every character's bible is in the prompt either way, so clothing still carries over."""
+    if len(cast) == 1:
+        return t2i_ref(prompt, cast[0].reference_image, out, neg, seed, w, h, weight, start_at)
+    return t2i(prompt, out, neg, seed, w, h)
+
+
 def ensure_reference(c, job_dir, timings):
     """Use outputs/<job>/char_<id>.png (made earlier, or hand-picked from ref/ to override SigLIP), else make it."""
     if (Path(job_dir) / f"char_{c.id}.png").exists():
@@ -209,11 +219,9 @@ def character_scenes(sb, job_dir, frames=49, motion="low", chain="auto", weight=
     for s, chained in todo:
         if chained:
             continue
-        # ponytail: one IP-Adapter reference per keyframe (the scene's first character); 2+ characters need attention masks
-        c = chars[next(c for c in s.characters if c in chars)]
         t0 = time.time()
-        keyframes[s.id] = t2i_ref(s.prompt, c.reference_image, job_dir / f"keyframe_{s.id}.png", neg[s.id],
-                                  seed[s.id], w, h, weight, start_at)
+        keyframes[s.id] = keyframe(s.prompt, [chars[c] for c in s.characters if c in chars], job_dir / f"keyframe_{s.id}.png",
+                                   neg[s.id], seed[s.id], w, h, weight, start_at)
         timings[f"keyframe_{s.id}"] = round(time.time() - t0, 1)
     free()
 
@@ -246,13 +254,12 @@ def render_missing(sb, job_dir, ids=None):
     chars, rec = {c.id: c for c in sb.characters}, recurring(sb)
     for s in [s for s in todo if s.source_type == "ai_image_kenburns"]:
         out, neg, size = job_dir / "images" / f"{s.id}.png", negative(s.negative_prompt, sb.style), IMG_SIZE[sb.aspect_ratio]
-        cid = next((c for c in s.characters if c in rec), None)
-        if cid:  # fast_demo character scene: keyframe from the reference keeps identity without I2V
-            ensure_reference(chars[cid], job_dir, timings)
+        cast = [chars[c] for c in s.characters if c in rec]  # character scene: a reference keyframe keeps identity
+        if len(cast) == 1:
+            ensure_reference(cast[0], job_dir, timings)
         t0 = time.time()
-        s.asset_path = str(t2i_ref(s.prompt, chars[cid].reference_image, out, neg, seed[s.id], *size) if cid
-                           else t2i(s.prompt, out, neg, seed[s.id], *size))
-        s.provider = "sdxl-1.0+ip-adapter-plus (Ken Burns)" if cid else "sdxl-1.0 (Ken Burns)"
+        s.asset_path = str(keyframe(s.prompt, cast, out, neg, seed[s.id], *size))
+        s.provider = "sdxl-1.0+ip-adapter-plus (Ken Burns)" if len(cast) == 1 else "sdxl-1.0 (Ken Burns)"
         s.license = "AI-generated (SDXL OpenRAIL++)"
         timings[f"t2i_{s.id}"] = round(time.time() - t0, 1)
     if i2v_ids := {s.id for s in todo if s.source_type == "ai_image_i2v"}:

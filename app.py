@@ -5,14 +5,17 @@ badges, final video + downloads. Any scene can be regenerated (optionally with a
 e.g. the pre-rendered AI samples, can be opened next to a live fast-demo run.
 
 Run: python app.py → UI http://127.0.0.1:8000/ui · API docs http://127.0.0.1:8000/docs
+Server: HOST=0.0.0.0 PORT=8000 API_KEY=... python app.py (the UI login is any user name + the API key; docs/SERVER.md)
 """
+import os
+import secrets
 import time
 
 import gradio as gr
 
 import api
 from engine import compose, pipeline, retrieve, router
-from engine.voice import CFG, ROOT
+from engine.analyze import CFG, LANGS, ROOT
 
 STYLES = ["cinematic realism", "documentary", "historical drama", "educational", "nature documentary"]
 SOURCES = ["keep", "stock_video", "stock_image", "ai_video", "ai_image_i2v", "ai_image_kenburns"]
@@ -60,13 +63,13 @@ def follow(t):
     yield (status(t), t.id, *view(t.id))
 
 
-def run_job(text, style, aspect, mode, target, speed):
+def run_job(text, language, style, aspect, mode, target, speed):
     if not text.strip():
         raise gr.Error("Enter a text first.")
     jid = f"ui_{time.strftime('%m%d_%H%M%S')}"
     try:
         api.create_job(api.JobIn(text=text, job_id=jid, style=style, aspect_ratio=aspect, mode=mode,
-                                 target_s=target or None, speed=speed))
+                                 target_s=target or None, speed=speed, language=None if language == "auto" else language))
     except Exception as e:  # validation (e.g. text too long) or a busy job
         raise gr.Error(str(getattr(e, "detail", e)))
     yield from follow(api.TASKS[jid])
@@ -87,14 +90,15 @@ def open_job(job_id):
 
 
 with gr.Blocks(title="Grids AI Cinematic Engine") as demo:
-    gr.Markdown("# Grids AI Cinematic Engine\nArabic or English text → storyboard → stock + local AI visuals → voice → "
+    gr.Markdown(f"# Grids AI Cinematic Engine\nText in {len(LANGS)} languages → storyboard → stock + local AI visuals → voice → "
                 "synced subtitles → MP4. **AI and stock footage are labelled** in the corner of every scene.")
     job = gr.State()
     with gr.Row():
         with gr.Column(scale=3):
-            text = gr.Textbox(label="Text (Arabic or English; the language is detected automatically)", lines=8, rtl=True,
-                              max_length=api.MAX_TEXT)
+            text = gr.Textbox(label="Text", lines=8, rtl=True, max_length=api.MAX_TEXT)
             with gr.Row():
+                language = gr.Dropdown([("auto-detect", "auto")] + [(v["name"], k) for k, v in LANGS.items()], value="auto",
+                                       label="Language (narration + subtitles)")
                 style = gr.Dropdown(STYLES, value=STYLES[0], label="Style", allow_custom_value=True)
                 aspect = gr.Radio(["16:9", "9:16", "1:1"], value="16:9", label="Aspect ratio")
             with gr.Row():
@@ -122,13 +126,17 @@ with gr.Blocks(title="Grids AI Cinematic Engine") as demo:
         regen = gr.Button("Regenerate scene")
 
     outs = [info, job, video, files, table, gallery, scene]
-    go.click(run_job, [text, style, aspect, mode, target, speed], outs)
+    go.click(run_job, [text, language, style, aspect, mode, target, speed], outs)
     load.click(open_job, existing, outs)
     regen.click(regenerate, [job, scene, prompt, source, narration], outs)
 
 
 if __name__ == "__main__":
     import uvicorn
-    gr.mount_gradio_app(api.app, demo, path="/ui", allowed_paths=[str(ROOT / "outputs"), str(ROOT / "cache")])
-    print("UI  http://127.0.0.1:8000/ui\nAPI http://127.0.0.1:8000/docs")
-    uvicorn.run(api.app, host="127.0.0.1", port=8000)
+    host, port = os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8000"))
+    if host not in ("127.0.0.1", "localhost") and not api.API_KEY:
+        raise SystemExit(f"HOST={host} exposes the engine to the network: set API_KEY first (docs/SERVER.md)")
+    login = (lambda user, pw: secrets.compare_digest(pw.encode(), api.API_KEY.encode())) if api.API_KEY else None
+    gr.mount_gradio_app(api.app, demo, path="/ui", allowed_paths=[str(ROOT / "outputs"), str(ROOT / "cache")], auth=login)
+    print(f"UI  http://{host}:{port}/ui\nAPI http://{host}:{port}/docs")
+    uvicorn.run(api.app, host=host, port=port)

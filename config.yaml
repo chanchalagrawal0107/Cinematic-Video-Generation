@@ -7,15 +7,42 @@ qa_threshold_ai: 0.10   # AI clips score higher vs their own prompt: good I2V cl
 results_per_query: 10   # per provider, per media type, per search query
 allow_share_alike: true # CC BY-SA stock (most Wikimedia video) is allowed but makes the final video BY-SA; false = drop it
 
+# Languages: one row each; adding a language = adding a row (README §12, 2026-12-04: voices, licences, measured WER).
+#   voice: a Piper voice (models/piper, auto-downloaded) or "chatterbox" (Chatterbox Multilingual, MIT, GPU)
+#   font: subtitle font (assets/fonts) · rtl: right-to-left script · iso3: ISO 639-2 tag of the MP4 subtitle track
+#   wps: narration words/s (ar, en: Phase 1; the rest: bench/languages_av.py), for the storyboard estimate and the
+#        Chatterbox runaway check (Chinese/Japanese: 2 characters = 1 word)
+languages:
+  ar: {name: Arabic,     voice: ar_JO-kareem-medium,   font: Noto Naskh Arabic,  rtl: true, iso3: ara, wps: 1.33,
+       disclaimer: "مشاهد مستوحاة من التاريخ — إعادة تصوّر فنية، وليست لقطات توثيقية"}
+  en: {name: English,    voice: en_US-lessac-medium,   font: Noto Sans,          iso3: eng, wps: 2.96,
+       disclaimer: "Historically inspired — an artistic reconstruction, not documentary footage"}
+  he: {name: Hebrew,     voice: he_IL-saspeech-medium, font: Noto Sans Hebrew,   rtl: true, iso3: heb, wps: 3.35,
+       disclaimer: "בהשראה היסטורית — שחזור אמנותי, לא צילומים תיעודיים"}
+  ur: {name: Urdu,       voice: ur_PK-fasih-medium,    font: Noto Naskh Arabic,  rtl: true, iso3: urd, wps: 3.53,
+       disclaimer: "تاریخ سے متاثر — ایک فنکارانہ تشکیلِ نو، دستاویزی فوٹیج نہیں"}
+  hi: {name: Hindi,      voice: hi_IN-rohan-medium,    font: Noto Sans Devanagari, iso3: hin, wps: 2.54,
+       disclaimer: "इतिहास से प्रेरित — एक कलात्मक पुनर्रचना, वृत्तचित्र फ़ुटेज नहीं"}
+  es: {name: Spanish,    voice: es_ES-davefx-medium,   font: Noto Sans,          iso3: spa, wps: 2.95,
+       disclaimer: "Inspirado en la historia — una recreación artística, no imágenes documentales"}
+  pt: {name: Portuguese, voice: pt_BR-faber-medium,    font: Noto Sans,          iso3: por, wps: 3.17,
+       disclaimer: "Inspirado na história — uma recriação artística, não imagens documentais"}
+  nl: {name: Dutch,      voice: nl_NL-pim-medium,      font: Noto Sans,          iso3: nld, wps: 2.68,
+       disclaimer: "Historisch geïnspireerd — een artistieke reconstructie, geen documentaire beelden"}
+  zh: {name: Chinese,    voice: chatterbox,            font: Noto Sans CJK SC,   iso3: zho, wps: 2.6,
+       disclaimer: "历史启发 — 艺术重现，并非纪实影像"}
+  ja: {name: Japanese,   voice: chatterbox,            font: Noto Sans CJK JP,   iso3: jpn, wps: 2.66,
+       disclaimer: "歴史に着想を得た映像 — 芸術的な再現であり、記録映像ではありません"}
+  ko: {name: Korean,     voice: chatterbox,            font: Noto Sans CJK KR,   iso3: kor, wps: 1.92,
+       disclaimer: "역사에서 영감을 받은 장면 — 예술적 재구성이며 기록 영상이 아닙니다"}
+
 # Phase 5: voice + subtitles
-voice: {ar: ar_JO-kareem-medium, en: en_US-lessac-medium}   # Piper voices in models/piper (auto-downloaded)
-voice_speed: 1.0        # >1 faster (Piper length_scale = 1/speed)
+voice_speed: 1.0        # >1 faster (Piper length_scale = 1/speed; Chatterbox: ffmpeg atempo)
 pronunciation:          # replaced in the TTS input only; subtitles keep the original spelling
   ar: {}
   en: {}
-subtitles:
-  font: {ar: Noto Naskh Arabic, en: Arial}   # Noto Naskh ships in assets/fonts (OFL)
-  size: 52              # px at the 720-px side (Naskh has a small x-height; 40 read too small)
+subtitles:               # font per language: `languages` above (Noto, OFL, assets/fonts)
+  size: 52             # px at the 720-px side (Naskh has a small x-height; 40 read too small)
   color: "&H00FFFFFF"   # ASS &HAABBGGRR
   box: "&H80000000"     # semi-transparent black box
   alignment: 2          # numpad layout: 2 = bottom centre
@@ -27,6 +54,4 @@ subtitles:
 music: assets/music/komiku_balance.ogg   # CC0 (assets/music/LICENSE.txt); empty = no music bed
 music_volume: 0.25      # bed level before ducking (the track's mean is -22 dBFS)
 transition_s: 0.5       # xfade length for fade / dissolve / wipe; "cut" is one frame
-disclaimer:             # opening card on storyboards the analysis marks "historical" (PDF: speculative visuals are labelled)
-  ar: "مشاهد مستوحاة من التاريخ — إعادة تصوّر فنية، وليست لقطات توثيقية"
-  en: "Historically inspired — an artistic reconstruction, not documentary footage"
+# opening disclaimer card (`languages` above) on storyboards the analysis marks "historical" (PDF: speculative visuals are labelled)

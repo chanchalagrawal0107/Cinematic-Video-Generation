@@ -16,24 +16,29 @@ import zlib
 from pathlib import Path
 
 import requests
+import yaml
 from pydantic import ValidationError
 
 from engine.schema import Analysis, CharacterRef, Scene, Storyboard, StoryboardPlan
 
+ROOT = Path(__file__).resolve().parent.parent
+CFG = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
+LANGS = CFG["languages"]  # narration speed `wps` per language; Phase 5 replaces estimates with real TTS durations
+UNSPACED = ("zh", "ja")  # written without spaces between words
+CJK = "\u3040-\u30ff\u3400-\u9fff"  # kana + Han
 OLLAMA = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 LLM = os.getenv("LLM_MODEL", "qwen3:8b")
-# Narration speed, measured with Piper in Phase 1 (words/s). Phase 5 replaces estimates with real TTS durations.
-WORDS_PER_S = {"ar": 1.33, "en": 2.96}
 MIN_SCENE_S, SCENE_PAD_S = 5.0, 0.6
 CHUNK_WORDS = 120  # long texts are storyboarded in chunks of about this many words
 SCENE_TARGET_S = 6.0  # aim for one narrated scene per ~6 s of screen time
 NUM_CTX = 6144  # longest call ≈ 4.5k tokens; 8192 pushed qwen3:8b to 6.6 GB (37% on CPU) and caused CUDA OOM on reload
 
-ANALYSIS_SYSTEM = """You are a film pre-production analyst, fluent in Modern Standard Arabic, the major Arabic dialects and English.
+ANALYSIS_SYSTEM = """You are a film pre-production analyst, fluent in Modern Standard Arabic, the major Arabic dialects, English and
+the other major world languages.
 Read the source text and extract what a film crew needs to visualise it faithfully.
 Rules:
 - Write every value in English, except `name_original`, which copies the source wording.
-- Keep Arabic personal and place names (transliterate them, do not translate them).
+- Keep personal and place names (transliterate them into Latin letters, do not translate them).
 - Do not invent facts. If something is neither stated nor clearly implied, write "unspecified".
 - You may infer filmable details the text leaves open (clothing, architecture, weather) only when they are culturally and
   historically appropriate. For historical content, list every such inference in `speculative_notes`.
@@ -42,13 +47,18 @@ Rules:
 - `summary`, `actions` and `objects` contain only what the text says or clearly implies. Never add events (e.g. do not say
   a farmer harvests wheat if the text only says he walks to the field).
 - Keep the text's descriptive adjectives on objects and places ("clay oven", "narrow stairway", "silver moonlight").
-- `language_register`: "MSA" for formal standard Arabic (including literary prose); a dialect name only for dialect text; "English" for English.
+- `language_register`: for Arabic, "MSA" for formal standard Arabic (including literary prose) or a dialect name only for
+  dialect text; for any other language, its English name (e.g. "English", "Urdu").
 - `content_type`: "historical" whenever the text depicts a past era, ancient city or old civilisation, even when told as a story;
   "educational" for explanations of processes or facts (science, geography, textbooks); "narrative" for other stories.
 - `characters`: `id` is the character's name if they have one, lowercase in Latin letters (e.g. "yusuf", "layla"), otherwise a
   short lowercase role word (e.g. "baker", "shepherd"); never codes like "A1". `name_original` copies the name or role exactly as
-  written in the source text, in the source language.
+  written in the source text, in the source language and script (e.g. "老船夫" for a Chinese text).
   Each `bible` fits the culture and period of the setting (e.g. 1920s dress for a 1920s Cairo street) unless the text says otherwise.
+  The image model sees only the bible, never `cultural_notes`: so every bible names the person's ethnicity or region and the
+  regional clothing explicitly (e.g. "elderly Chinese man ... traditional dark blue cotton jacket, conical bamboo hat").
+  When the text names no place or people, the setting and people belong to the culture of the source language (given
+  above the text): an Arabic text gets Arab people and dress, a Japanese text Japanese ones.
   A bible holds only PERMANENT appearance (body, face, hair, clothing, accessories), never props being carried, actions or poses.
 - `actions` and `key_concepts` follow the order of the text."""
 
@@ -78,27 +88,61 @@ Rules:
 9. `search_queries`: 2-3 English stock-footage queries, 3-6 words each, combining subject + action + setting."""
 
 
+URDU = "ٹڈڑںےۓھ"  # Urdu letters Arabic doesn't use
+STOPWORDS = {  # frequent function words unique to each Latin-script language
+    "en": set("the and of to is was he she it his her with that for on they".split()),
+    "es": set("el la los las del y una con por se al es lo pero como más".split()),
+    "pt": set("o os as do da dos das e em um uma com não ao na no seu sua".split()),
+    "nl": set("het een van op zijn met dat die voor niet hij ook naar werd".split()),
+}
+
+
 def detect_language(text):
-    arabic = len(re.findall(r"[؀-ۿ]", text))
-    return "ar" if arabic > 0.3 * len(re.findall(r"\w", text)) else "en"
+    """By script (Hangul, kana, Han, Hebrew, Arabic vs Urdu letters, Devanagari); Latin text by a stopword vote."""
+    # ponytail: the stopword vote needs a sentence or two; the API / UI / CLI take an explicit language for short texts.
+    letters = len(re.findall(r"[^\W\d_]", text)) or 1
+    share = lambda r: len(re.findall(r, text)) / letters  # noqa: E731
+    if share(r"[\uac00-\ud7af]") > 0.3:
+        return "ko"
+    if share(r"[\u3040-\u30ff]") > 0.05:  # any real share of kana is Japanese; Chinese has none
+        return "ja"
+    if share(r"[\u3400-\u9fff]") > 0.3:
+        return "zh"
+    if share(r"[\u0590-\u05ff]") > 0.3:
+        return "he"
+    if share(r"[\u0600-\u06ff]") > 0.3:
+        return "ur" if re.search(f"[{URDU}]", text) else "ar"
+    if share(r"[\u0900-\u097f]") > 0.3:  # Devanagari (vowel signs aren't letters, so the share runs low: 0.3 still holds)
+        return "hi"
+    toks = re.findall(r"\w+", text.lower())
+    return max(STOPWORDS, key=lambda lang: sum(t in STOPWORDS[lang] for t in toks))  # no votes → "en"
+
+
+def words(text):
+    """Word count; Chinese and Japanese have no spaces, so 2 characters count as one word."""
+    cjk = len(re.findall(f"[{CJK}]", text))
+    return cjk / 2 + len(re.findall(rf"[^\W{CJK}]+", text)) if cjk else len(text.split())
+
+
+def join(clauses, lang):
+    return ("" if lang in UNSPACED else " ").join(clauses)
 
 
 def split_clauses(text, min_words=3):
-    """Split on sentence and clause punctuation (Arabic and Latin); merge pieces shorter than min_words forward."""
+    """Split on sentence and clause punctuation (Arabic, Urdu, Hindi, CJK and Latin); merge pieces shorter than min_words forward."""
     # ponytail: punctuation-based; a comma inside a number ("1,000") splits a clause. Fine for prose input.
     text = re.sub(r"\s+", " ", text.replace("ـ", "")).strip()  # collapse whitespace, drop tatweel
-    parts = [p.strip() for p in re.findall(r"[^.!?؟؛;،,]+[.!?؟؛;،,]*", text) if p.strip()]
     clauses, buf = [], ""
-    for p in parts:
-        buf = f"{buf} {p}".strip()
-        if len(buf.split()) >= min_words:
-            clauses.append(buf)
+    for p in re.findall(r"[^.!?؟؛;،,。！？；，、۔।॥]+[.!?؟؛;،,。！？；，、۔।॥]*", text):  # pieces keep their spacing
+        buf += p
+        if words(buf) >= min_words:
+            clauses.append(buf.strip())
             buf = ""
-    if buf:
+    if buf.strip():
         if clauses:
-            clauses[-1] += " " + buf
+            clauses[-1] = (clauses[-1] + buf).strip()
         else:
-            clauses.append(buf)
+            clauses.append(buf.strip())
     return clauses
 
 
@@ -149,33 +193,39 @@ def coverage_check(ids, n_scenes):
 
 def english_check(a):
     """Every analysis value except `name_original` must be English (Qwen3 once answered sample 02 entirely in Arabic)."""
+    # ponytail: catches non-Latin scripts only; Spanish / Dutch / Portuguese values would pass.
     d = a.model_dump()
     for c in d.pop("characters"):
         c.pop("name_original")
         d[f"character {c['id']}"] = c
-    bad = [k for k, v in d.items() if re.search(r"[؀-ۿ]", json.dumps(v, ensure_ascii=False))]
+    bad = [k for k, v in d.items() if re.search(f"[\u0590-\u097f{CJK}\uac00-\ud7af]", json.dumps(v, ensure_ascii=False))]
     if bad:
-        raise ValueError(f"these fields contain Arabic script but must be written in English: {bad}")
+        raise ValueError(f"these fields contain non-Latin script but must be written in English: {bad}")
 
 
-def analyze(text, model=LLM):
-    return chat(ANALYSIS_SYSTEM, f"Source text:\n{text}", Analysis, model=model, check=english_check)
+def analyze(text, model=LLM, lang=None):
+    name = LANGS.get(lang or detect_language(text), {}).get("name", "unknown")
+    return chat(ANALYSIS_SYSTEM, f"Source language: {name}\nSource text:\n{text}", Analysis, model=model, check=english_check)
 
 
-def storyboard(text, job_id, model=LLM, style="cinematic realism", aspect_ratio="16:9", target_s=None, keep_loaded=False):
-    """target_s: desired total length; scenes are lengthened (b-roll + music) when narration alone is shorter."""
-    lang = detect_language(text)
+def storyboard(text, job_id, model=LLM, style="cinematic realism", aspect_ratio="16:9", target_s=None, keep_loaded=False,
+               language=None):
+    """target_s: desired total length; scenes are lengthened (b-roll + music) when narration alone is shorter.
+    language: a `languages` code from config.yaml; default: detected from the text."""
+    lang = language or detect_language(text)
+    if lang not in LANGS:
+        raise ValueError(f"language {lang!r} is not in config.yaml `languages` ({', '.join(LANGS)})")
     clauses = split_clauses(text)
     t0 = time.time()
-    analysis, t_analysis = analyze(text, model)
-    if lang == "en":  # code knows the language; don't trust the LLM on this field
-        analysis.language_register = "English"
+    analysis, t_analysis = analyze(text, model, lang)
+    if lang != "ar":  # code knows the language; don't trust the LLM on this field
+        analysis.language_register = LANGS[lang]["name"]
 
     # Chunk long texts on clause boundaries so each call stays small (faster, fewer coverage errors).
     chunks, cur = [], []
     for i, c in enumerate(clauses):
         cur.append(i)
-        if sum(len(clauses[j].split()) for j in cur) >= CHUNK_WORDS:
+        if sum(words(clauses[j]) for j in cur) >= CHUNK_WORDS:
             chunks.append(cur)
             cur = []
     if cur:
@@ -183,10 +233,10 @@ def storyboard(text, job_id, model=LLM, style="cinematic realism", aspect_ratio=
 
     plans = []
     for chunk in chunks:
-        words = sum(len(clauses[j].split()) for j in chunk)
+        n_words = sum(words(clauses[j]) for j in chunk)
         # Scene count from screen time, not word count: English is read ~2x faster than Arabic (measured Piper rates).
-        total_words = sum(len(c.split()) for c in clauses)
-        screen_s = max(words / WORDS_PER_S[lang], (target_s or 0) * words / total_words)
+        total_words = sum(map(words, clauses))
+        screen_s = max(n_words / LANGS[lang]["wps"], (target_s or 0) * n_words / total_words)
         n_scenes = max(1, min(8, len(chunk), math.ceil(screen_s / SCENE_TARGET_S)))
         system = STORYBOARD_SYSTEM.format(n_scenes=n_scenes, style=style, content_type=analysis.content_type)
         user = json.dumps({
@@ -208,13 +258,13 @@ def storyboard(text, job_id, model=LLM, style="cinematic realism", aspect_ratio=
     min_scene = max(MIN_SCENE_S, ((target_s or 0) - 3.0 * silent) / max(narrated, 1))
     scenes = []
     for n, p in enumerate(plans, 1):
-        src = " ".join(clauses[i] for i in p.clause_ids)
+        src = join([clauses[i] for i in p.clause_ids], lang)
         prompt = p.prompt
         p.characters = list(dict.fromkeys(alias.get(c.lower(), c) for c in p.characters))
         for cid in p.characters:  # consistency: the exact bible text must be in the prompt
             if cid in bibles and bibles[cid] not in prompt:
                 prompt = f"{prompt.rstrip('. ')}. {bibles[cid]}."
-        narr_s = len(src.split()) / WORDS_PER_S[lang] + SCENE_PAD_S if src else 0
+        narr_s = words(src) / LANGS[lang]["wps"] + SCENE_PAD_S if src else 0
         scenes.append(Scene(**{**p.model_dump(), "prompt": prompt}, id=f"S{n:02d}", source_text=src, narration=src,
                             subtitle=src, duration_s=round(max(narr_s, min_scene if src else 3.0), 1)))
 
@@ -232,11 +282,13 @@ def main():
     ap.add_argument("--style", default="cinematic realism")
     ap.add_argument("--aspect", default="16:9")
     ap.add_argument("--target", type=float, default=None, help="target total seconds")
+    ap.add_argument("--language", choices=list(LANGS), help="default: detected from the text")
     ap.add_argument("--out", default="samples/storyboards")
     a = ap.parse_args()
     for f in a.inputs:
         f = Path(f)
-        sb = storyboard(f.read_text(encoding="utf-8"), f.stem, model=a.model, style=a.style, aspect_ratio=a.aspect, target_s=a.target)
+        sb = storyboard(f.read_text(encoding="utf-8"), f.stem, model=a.model, style=a.style, aspect_ratio=a.aspect, target_s=a.target,
+                        language=a.language)
         out = Path(a.out) / f"{f.stem}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(sb.model_dump_json(indent=2), encoding="utf-8")

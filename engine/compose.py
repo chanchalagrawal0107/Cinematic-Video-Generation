@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 from engine import subtitles, voice
-from engine.voice import CFG, ROOT
+from engine.analyze import CFG, LANGS, ROOT
 
 FPS = 24
 SIZE = subtitles.PLAY_RES
@@ -109,7 +109,7 @@ def compose(sb, job_dir, aspect=None):
 
     labels = [(t, t + s.duration_s, label(s)) for t, s in zip(starts, sb.scenes)]
     burn = job_dir / f"burn_{tag}.ass"
-    card = (0.0, min(4.5, total), CFG["disclaimer"][sb.language]) if sb.analysis.content_type == "historical" else None
+    card = (0.0, min(4.5, total), LANGS[sb.language]["disclaimer"]) if sb.analysis.content_type == "historical" else None
     burn.write_text(subtitles.ass(subtitles.cues(sb, subtitles.load_words(job_dir)), sb, labels, card), encoding="utf-8")
 
     v, g = "0:v", []
@@ -139,7 +139,7 @@ def compose(sb, job_dir, aspect=None):
     out = job_dir / f"final_{tag}.mp4"
     ffmpeg(*inputs, "-filter_complex", ";".join(g), "-map", "[vout]", "-map", "[aout]", "-map", f"{n + 1 + bool(music)}:s",
            "-c:v", "libx264", "-preset", "medium", "-crf", 20, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-           "-c:s", "mov_text", "-metadata:s:s:0", f"language={'ara' if sb.language == 'ar' else 'eng'}",
+           "-c:s", "mov_text", "-metadata:s:s:0", f"language={LANGS[sb.language]['iso3']}",
            "-t", f"{total:.3f}", "-movflags", "+faststart", out.name, cwd=job_dir)
     pic = video_seconds(out)
     if pic < total - 0.1:

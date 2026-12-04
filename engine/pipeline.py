@@ -82,7 +82,8 @@ def finish(sb, aspects, voice_redo=None, speed=None):
     return [timed(sb, f"compose_{a.replace(':', 'x')}", compose.compose, sb, job, a) for a in aspects]
 
 
-def run(text, job_id, style="cinematic realism", aspect="16:9", mode=None, target_s=None, exports=(), fresh=False, speed=None):
+def run(text, job_id, style="cinematic realism", aspect="16:9", mode=None, target_s=None, exports=(), fresh=False, speed=None,
+        language=None):
     """Text → outputs/<job_id>/final_<aspect>.mp4 (+ exports), no manual steps. Returns the MP4 paths."""
     job = job_dir(job_id)
     job.mkdir(parents=True, exist_ok=True)
@@ -91,7 +92,7 @@ def run(text, job_id, style="cinematic realism", aspect="16:9", mode=None, targe
         print(f"[{job_id}] resuming from {job / 'storyboard.json'}")
     else:
         on_stage(job_id, "analyze")
-        sb = analyze.storyboard(text, job_id, style=style, aspect_ratio=aspect, target_s=target_s)  # times itself
+        sb = analyze.storyboard(text, job_id, style=style, aspect_ratio=aspect, target_s=target_s, language=language)  # times itself
         save(sb)
     if any(s.source_type is None for s in sb.scenes):
         route(sb, mode)
@@ -128,8 +129,9 @@ def regenerate_scene(job_id, scene_id, overrides=None, visual=True, aspects=None
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Arabic/English text → cinematic MP4")
+    ap = argparse.ArgumentParser(description="Text (any config.yaml language) → cinematic MP4")
     ap.add_argument("input", nargs="?", help="text file (job id = file name)")
+    ap.add_argument("--language", choices=list(analyze.LANGS), help="default: detected from the text")
     ap.add_argument("--regenerate", nargs=2, metavar=("JOB", "SCENE"))
     ap.add_argument("--aspect", default="16:9", choices=list(compose.SIZE))
     ap.add_argument("--export", nargs="*", default=[], choices=list(compose.SIZE), help="extra aspect ratios")
@@ -149,7 +151,7 @@ if __name__ == "__main__":
         outs = regenerate_scene(*a.regenerate, o, visual=not a.voice_only, aspects=[a.aspect, *a.export] if a.export else None)
     elif a.input:
         f = Path(a.input)
-        outs = run(f.read_text(encoding="utf-8"), f.stem, a.style, a.aspect, a.mode, a.target, a.export, a.fresh)
+        outs = run(f.read_text(encoding="utf-8"), f.stem, a.style, a.aspect, a.mode, a.target, a.export, a.fresh, language=a.language)
     else:
         ap.error("give a text file or --regenerate JOB SCENE")
     for p in outs:

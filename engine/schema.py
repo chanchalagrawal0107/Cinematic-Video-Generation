@@ -30,7 +30,8 @@ class Character(BaseModel):
 
 class Analysis(BaseModel):
     summary: str = Field(description="1-2 sentence English summary of the meaning")
-    language_register: str = Field(description="'MSA', a dialect name (e.g. 'Egyptian Arabic'), or 'English'")
+    language_register: str = Field(description="Arabic: 'MSA' or a dialect name (e.g. 'Egyptian Arabic'); "
+                                               "other languages: the language name in English (e.g. 'English')")
     content_type: ContentType
     main_subject: str
     time_of_day: str = Field(description="e.g. 'early morning / dawn'; 'unspecified' if not stated or implied")
@@ -103,7 +104,7 @@ class Scene(ScenePlan):
 
 class Storyboard(BaseModel):
     job_id: str
-    language: Literal["ar", "en"]
+    language: str  # a config.yaml `languages` code
     style: str
     aspect_ratio: Literal["16:9", "9:16", "1:1"]
     source_text: str

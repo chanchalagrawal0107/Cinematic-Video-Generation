@@ -1,7 +1,8 @@
-"""Phase 5: narration per scene (Piper, CPU) + Whisper WER QA (README §6 Phase 5).
+"""Phase 5: narration per scene (Piper, CPU; Chatterbox Multilingual where config.yaml says so) + Whisper WER QA.
 
 Piper won the Phase 1 WER test (AR 0.059 vs Chatterbox 0.12-0.41), runs on CPU and leaves the GPU to the visuals.
 Its Arabic voice adds tashkeel itself (libtashkeel); `tashkeel=False` turns that off for the with/without comparison.
+Chatterbox (MIT) voices Chinese, Japanese and Korean: Piper's voices there are non-commercial or unlicensed (README §12).
 
 Timeline contract (Phase 6 composes to it): scene k starts at the sum of the earlier scenes' duration_s, and its
 narration starts LEAD_S into the scene. Narrated scenes last max(audio + PAD_S, min_scene_s); min_scene_s defaults to
@@ -21,22 +22,20 @@ import wave
 from functools import lru_cache
 from pathlib import Path
 
-import yaml
-
-from engine.analyze import MIN_SCENE_S
+from engine.analyze import CFG, CJK, LANGS, MIN_SCENE_S, ROOT, words
 from engine.schema import Storyboard
 
-ROOT = Path(__file__).resolve().parent.parent
-CFG = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
 VOICE_DIR = ROOT / "models" / "piper"
 LEAD_S, PAD_S = 0.2, 0.4  # narration starts 0.2 s into its scene; 0.2 s of air after it
 
 
 def normalize(text, lang):
     """Pronunciation map (config.yaml) first, then digits → words ('3' → 'ثلاثة'); Arabic-Indic digits included."""
-    from num2words import num2words
+    from num2words import CONVERTER_CLASSES, num2words
     for k, v in (CFG.get("pronunciation") or {}).get(lang, {}).items():
         text = text.replace(k, v)
+    if lang not in CONVERTER_CLASSES:  # Chinese, Urdu: the TTS front end reads digits itself
+        return text
     # ponytail: integers only; "2.5" is read as two numbers. No sample has decimals.
     return re.sub(r"\d+", lambda m: num2words(int(m.group()), lang=lang), text)
 
@@ -44,7 +43,7 @@ def normalize(text, lang):
 @lru_cache(maxsize=None)
 def load_voice(lang):
     from piper import PiperVoice
-    name = CFG["voice"][lang]
+    name = LANGS[lang]["voice"]
     if not (VOICE_DIR / f"{name}.onnx").exists():
         subprocess.run([sys.executable, "-m", "piper.download_voices", "--download-dir", str(VOICE_DIR), name], check=True)
     return PiperVoice.load(str(VOICE_DIR / f"{name}.onnx"))
@@ -55,11 +54,42 @@ def wav_seconds(path):
         return w.getnframes() / w.getframerate()
 
 
+@lru_cache(maxsize=None)
+def chatterbox():
+    from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+    return ChatterboxMultilingualTTS.from_pretrained(device="cuda")
+
+
+def free_tts():
+    if chatterbox.cache_info().currsize:
+        import torch
+        chatterbox.cache_clear()
+        torch.cuda.empty_cache()
+
+
 def synth(text, lang, out, speed=1.0, tashkeel=True):
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if LANGS[lang]["voice"] == "chatterbox":
+        import torch
+        import torchaudio
+        m = chatterbox()
+        # Sampled decoding can run on past the text (measured: 27 s of babble after a 4 s Chinese line at the default
+        # temperature 0.8). Temperature 0.5, and a take over 2.5x the expected length is redone with the next seed.
+        for seed in range(3):
+            torch.manual_seed(seed)  # same text → same take
+            wav = m.generate(normalize(text, lang), language_id=lang, temperature=0.5)
+            if wav.shape[-1] / m.sr <= 2 + 2.5 * words(text) / LANGS[lang]["wps"]:
+                break
+        torchaudio.save(str(out), wav, m.sr, encoding="PCM_S", bits_per_sample=16)
+        if speed != 1.0:  # no speed parameter
+            tmp = out.with_suffix(".tmp.wav")
+            out.replace(tmp)
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-filter:a", f"atempo={speed}", out], check=True)
+            tmp.unlink()
+        return wav_seconds(out)
     from piper import SynthesisConfig
     v = load_voice(lang)
     v.use_tashkeel = tashkeel
-    out.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(out), "wb") as w:
         v.synthesize_wav(normalize(text, lang), w, syn_config=SynthesisConfig(length_scale=1 / speed))
     return wav_seconds(out)
@@ -91,6 +121,7 @@ def voice(sb, job_dir, speed=None, min_scene_s=None, tashkeel=True, redo=None):
         secs = synth(s.narration, sb.language, wav, speed, tashkeel)
         s.audio_path = str(wav.resolve())
         s.duration_s = round(max(secs + PAD_S, min_scene_s), 2)
+    free_tts()
     sb.estimated_duration_s = round(sum(s.duration_s for s in sb.scenes), 1)
     return narration_track(sb, job_dir / "narration.wav")
 
@@ -120,7 +151,11 @@ def narration_track(sb, out):
 def _norm(s):
     s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))  # strip tashkeel
     s = s.translate(str.maketrans("أإآىة", "ااايه")).lower()
-    return re.sub(r"[^\w\s]", " ", s).split()
+    # Chinese, Japanese, Korean: one token per character (CER). Korean spacing varies ("밀어 넣었다" = "밀어넣었다").
+    per_char = CJK + "ᄀ-ᇿ가-힯"  # + Hangul jamo (NFKD splits syllables into them) and syllables
+    # Punctuation and symbols by Unicode category, not [^\w]: Devanagari vowel signs (ि ं) aren't \w and would split words.
+    s = "".join(" " if unicodedata.category(c)[0] in "PS" else c for c in s)
+    return re.findall(rf"[{per_char}]|[^\s{per_char}]+", s)
 
 
 def wer(ref, hyp):
@@ -142,7 +177,8 @@ def transcribe(wav, lang, word_times=False):
     import torch  # noqa: F401  puts torch/lib (cuBLAS, cuDNN) on the DLL path; CTranslate2 can't find them otherwise
     from faster_whisper import WhisperModel
     _whisper = _whisper or WhisperModel("medium", device="cuda", compute_type="int8_float16")
-    segs = list(_whisper.transcribe(str(wav), language=lang, word_timestamps=word_times)[0])
+    hint = "以下是普通话的句子。" if lang == "zh" else None  # else Whisper may write Traditional characters (scored as errors)
+    segs = list(_whisper.transcribe(str(wav), language=lang, word_timestamps=word_times, initial_prompt=hint)[0])
     text = " ".join(s.text for s in segs).strip()
     return (text, [(w.word.strip(), round(w.start, 3), round(w.end, 3)) for s in segs for w in s.words]) if word_times else text
 
@@ -162,7 +198,8 @@ def qa(sb, narration_wav):
 
 if __name__ == "__main__":
     assert wer("مع بزوغ الفجر", "مَعَ بُزوغِ الفَجْر") == 0.0 and wer("a b c d", "a x c") == 0.5  # self-check
-    assert normalize("عام 3", "ar") == "عام ثلاثة" and normalize("3 trees", "en") == "three trees"
+    assert normalize("عام 3", "ar") == "عام ثلاثة" and normalize("3 trees", "en") == "three trees" and normalize("3条", "zh") == "3条"
+    assert wer("老渔夫", "老漁夫") == 0.333 and wer("밀어 넣었다", "밀어넣었다") == 0.0
     from engine import subtitles
     ap = argparse.ArgumentParser()
     ap.add_argument("storyboards", nargs="+", help="outputs/<job>/storyboard.json")
