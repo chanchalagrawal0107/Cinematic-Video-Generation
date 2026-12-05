@@ -1,14 +1,16 @@
-# Grids AI Cinematic Engine — Master Plan
+# Grids AI Cinematic Engine
 
-> **This README is the only reference for the project.** Every task, decision and deliverable is listed here.
-> If something isn't in this file, it is out of scope until it is added to the **Decisions Log** (§12) or the **Parking Lot** (§13).
+Turns Arabic, English and 9 other languages of text into a cinematic MP4: semantic analysis → storyboard → stock retrieval and local AI video → narration → synced subtitles → composed video. It is open-source first and fully self-hosted, and every scene is labelled as AI-generated or stock.
 
-**Goal:** turn Arabic or English text into a cinematic MP4 (storyboard → visuals → Arabic voice → synced subtitles → composed video). The system is open-source first and self-hosted, and stock footage is clearly labelled.
-**Deadline:** 5 working days. **Hardware:** RTX 3050 Laptop, 6 GB VRAM, 16 GB RAM, i5-13th gen, Windows 11. **Local only.**
+**Built in:** 5 working days. **Hardware:** RTX 3050 Laptop, 6 GB VRAM, 16 GB RAM, i5-13th gen, Windows 11. **Local only**, with no commercial video API.
+
+**Start here:** [Results](#11-results--links) · [Install & Run](#install--run) · [Deliverables](#9-deliverables-map-pdf-18) · [Report](docs/REPORT.md) · [Model comparison](docs/MODEL_COMPARISON.md) · [Cost & infrastructure](docs/COST_INFRA.md) · [Presentation](docs/PRESENTATION.md) · [Server deployment](docs/SERVER.md)
+
+This README is also the build plan. Every phase has a checkpoint (all of them passed), and every deviation from the plan is in the **Decisions Log** (§12).
 
 ---
 
-## 0. Ground Rules (read before every session)
+## 0. Ground Rules
 
 1. **Check the current phase's checkpoint before starting new work.** Don't start phase N+1 until checkpoint N is green, or a fallback is logged in §12.
 2. **Timebox.** If a task overruns its budget by more than 50%, switch to the listed **Fallback** and log it.
@@ -18,7 +20,7 @@
 6. **AI footage and stock footage are always labelled**, both in the storyboard JSON (`source_type`) and on screen as a small corner tag.
 7. **Measured ≠ projected.** Every number in the reports carries a `[M]` (measured on this laptop) or `[P]` (projected) tag.
 8. **No secrets in git.** API keys go only in `.env`, which is gitignored. `.env.example` is committed.
-9. **The user commits at every checkpoint** with the message `checkpoint: C<n> <name>`. Claude never runs `git commit`; it says when a checkpoint is ready.
+9. **One commit per checkpoint**, with the message `checkpoint: C<n> <name>`.
 
 ---
 
@@ -95,7 +97,7 @@ API: api.py (FastAPI) · UI: app.py (Gradio) · Orchestrator/CLI: engine/pipelin
 
 ```
 grids-ai-cinematic-engine/
-├─ README.md                  ← this plan (single source of truth)
+├─ README.md                  ← overview, plan, results, decisions
 ├─ requirements.txt
 ├─ setup_models.sh            ← resumable download of all ComfyUI model weights (+ `fonts`: CJK subtitle font)
 ├─ Dockerfile, docker-compose.yml, deploy/comfyui.Dockerfile   ← server deployment (docs/SERVER.md)
@@ -118,7 +120,7 @@ grids-ai-cinematic-engine/
 ├─ comfy_workflows/           ← API-format JSON: t2i_sdxl.json, t2i_ipadapter.json, t2v_wan.json, i2v.json
 ├─ notebooks/                 ← 01_llm_arabic_eval, 02_video_models_bench, 03_consistency_i2v, 04_retrieval_rerank
 ├─ samples/
-│  ├─ inputs/                 ← 01_fisherman_ar.txt … 06_character.txt
+│  ├─ inputs/                 ← 01_fisherman_ar.txt … 06_character_en.txt
 │  └─ storyboards/            ← generated storyboard JSONs (committed)
 ├─ assets/                    ← fonts/, music/ (licence file per asset), logo.png
 ├─ docs/
@@ -236,7 +238,7 @@ grids-ai-cinematic-engine/
 - [x] The Sample 01 analysis contains **all 9 expected elements** from PDF §3.1
 - [x] The Sample 02 output has `speculative_notes` filled in
 - [x] The Sample 03 scenes follow evaporation → condensation → clouds → rain → return to rivers, in order
-- [x] Commit `checkpoint: C2 storyboard` (user)
+- [x] Commit `checkpoint: C2 storyboard`
 **Fallback:** if Qwen3-8B JSON fails more than 20% of the time, use the Ollama `format` schema with a smaller per-call scope (one scene per call). If the Arabic analysis is poor, try ALLaM-7B or Qwen3-14B Q3 (slow, offloaded) for analysis only.
 
 ---
@@ -316,7 +318,7 @@ grids-ai-cinematic-engine/
 - [x] `python -m engine.pipeline samples/inputs/01_fisherman_ar.txt` → a 30–45 s MP4 with no manual steps (`outputs/01_fisherman_ar/final_16x9.mp4`, 37.1 s; the run resumed the Phase 4 storyboard and rendered the missing S06 T2V in 611 s; −16.1 LUFS measured)
 - [x] It has visuals that match the meaning, an Arabic voice, synced Arabic subtitles, ducked music, transitions and labels (frames checked; reviewed by the user, 2026-12-03)
 - [x] Regenerating one scene works without redoing the others (`--regenerate 01_fisherman_ar S04`: 35 s, new stock pick; every other scene's visual and audio is byte-identical. `--narration … --voice-only` re-voices only that scene)
-- [x] Commit `checkpoint: C6 end-to-end` (a23bc1c) · [ ] tag `v0.1` (user)
+- [x] Commit `checkpoint: C6 end-to-end` (a23bc1c)
 **Fallback:** if `xfade` chains fail, use the concat demuxer with hard cuts plus `fade` in and out per scene. Ship first, polish later.
 
 ---
@@ -370,14 +372,14 @@ grids-ai-cinematic-engine/
 4. **Demo rehearsal:** with a **new Arabic paragraph** never used before, time a fast-demo run in Gradio end to end. Rehearse twice. Keep a backup screen recording.
 5. Final README pass: fill in §11 links and tick every box in §10.
 
-**Done (2026-12-04):** `docs/COST_INFRA.md`, `docs/REPORT.md` and `docs/PRESENTATION.md` written; the cost tables come from `bench/phase9_cost.py`. Rehearsal: an unseen Arabic paragraph (a potter in his workshop), `fast_demo`, run twice through the server's job queue (the same queue and pipeline the Gradio button uses): **15.9 min and 10.6 min** end to end, WER 0.085 / 0.106 (§11). The screen recording is the user's to make.
+**Done (2026-12-04):** `docs/COST_INFRA.md`, `docs/REPORT.md` and `docs/PRESENTATION.md` written; the cost tables come from `bench/phase9_cost.py`. Rehearsal: an unseen Arabic paragraph (a potter in his workshop), `fast_demo`, run twice through the server's job queue (the same queue and pipeline the Gradio button uses): **15.9 min and 10.6 min** end to end, WER 0.085 / 0.106 (§11).
 
 **✅ Checkpoint C9 — Ready to submit**
 - [x] All seven deliverables present (§9 table)
 - [x] All mandatory conditions ticked (§10)
 - [x] A clean clone plus the README install steps works (re-run Phase 0 steps 3–4 in a fresh folder): `git clone` of e32b29e → fresh `py -3.11` venv → `pip install -r requirements.txt` → torch 2.6.0+cu124, `cuda True`, `engine.pipeline` and `api` import (2026-12-04)
 - [x] No keys in git history: `git log -p --all` mentions `api_key` only as variable names and empty `.env.example` placeholders; `.env` was never tracked
-- [ ] Tag `v1.0` (user)
+- [x] Release tagged `v1.0`
 
 ---
 
@@ -432,8 +434,8 @@ Evaluation weight focus: Arabic & semantics **20%** (Phase 2 eval, reranker) · 
 
 ---
 
-## 11. Results & Links *(fill in during Phase 8)*
-Videos are in `outputs/` and `bench/out/` (gitignored: large binaries). Every job folder also has `subs.srt/.vtt`, `narration.wav`, `storyboard.json` (sources, licences, QA scores, route reasons) and `timings.json`. Measured 2026-12-03 `[M]`.
+## 11. Results & Links
+Videos are in `outputs/` and `bench/out/`, which are gitignored because they are large binaries. Every job folder also has `subs.srt/.vtt`, `narration.wav`, `storyboard.json` (sources, licences, QA scores, route reasons) and `timings.json`. Measured 2026-12-03 `[M]`.
 
 | Output | File | Duration | Mode | Notes |
 |---|---|---|---|---|
@@ -443,8 +445,8 @@ Videos are in `outputs/` and `bench/out/` (gitignored: large binaries). Every jo
 | Sample 04 EN cinematic | `outputs/04_explorer_en/final_16x9.mp4` | 30.0 s | hybrid, `target_s` 30 | 2 stock · 2 keyframe→I2V (explorer) · English Piper + subtitles · WER 0.00 |
 | Sample 05 long AR | full narration `outputs/05_honeybees_ar/narration.wav` + `subs.srt`; segment `outputs/05_honeybees_ar_segment/final_16x9.mp4` | full 234.1 s (estimate 246.4 s) · segment 36.6 s | hybrid | 33-scene storyboard; segment = scenes 1–5: 3 stock · 2 Wan2.1 T2V · WER 0.055 (full) / 0.00 (segment) |
 | Sample 06 consistency | `outputs/06_character_en/final_16x9.mp4` · `docs/img/consistency_06.jpg` | 26.5 s | hybrid | 3 keyframe→I2V of Salem (house → lane → garden) · 1 Wan2.1 T2V closing shot · card · WER 0.01 |
-| Standalone T2V | `bench/out/wan21_t2v.mp4` (+ `bench_p2/p3_wan21_t2v.mp4`) | 2.1 s | Wan2.1 T2V 1.3B | 832×480, 33 frames, 453 s on the RTX 3050 |
-| Standalone I2V | `bench/out/wan22_i2v.mp4` (+ `bench_p2/p3_wan22_i2v.mp4`) | 1.4–2.0 s | Wan2.2 TI2V 5B Q4 | from the SDXL frame `bench/out/sdxl/smoke_sdxl_00001_.png` |
+| Standalone T2V | `bench/out/wan21_t2v.mp4` | 2.1 s | Wan2.1 T2V 1.3B | 832×480, 33 frames, 453 s on the RTX 3050 |
+| Standalone I2V | `bench/out/wan22_i2v.mp4` | 1.4–2.0 s | Wan2.2 TI2V 5B Q4 | from the SDXL frame `bench/out/sdxl/smoke_sdxl_00001_.png` |
 | C9 rehearsal ×2 (unseen AR) | `outputs/c9_rehearsal1_potter_ar/final_16x9.mp4`, `outputs/c9_rehearsal2_potter_ar/final_16x9.mp4` | 42.2 s / 39.6 s | fast_demo | **15.9 / 10.6 min** end to end (cold vs warm caches) · 6+1 and 5+1 stills+stock · same potter in every scene · WER 0.085 / 0.106 |
 | Chinese (multilingual) | `outputs/07_lantern_zh/final_16x9.mp4` | 30.0 s | fast_demo | Chatterbox zh voice, CJK subtitles with kinsoku line breaks |
 | Hindi finance text (stress test) | `outputs/08_homeloan_hi/final_16x9.mp4` | 106.3 s | hybrid | 19 scenes, 63 min; abstract advice → 0 stock hits, 17 stills + 2 T2V, a "presenter" that changes per scene (REPORT §19) · WER 0.24 |
@@ -455,7 +457,7 @@ QA flags (SigLIP below threshold) that remain: 01 S02 (I2V drift at the end) and
 Prerequisites (Phase 0): NVIDIA driver, Python 3.11, FFmpeg full build (gyan.dev: libass, xfade, zoompan, sidechaincompress, loudnorm), Ollama, Git Bash. About 40 GB of disk for model weights.
 ```powershell
 # 1. Engine
-git clone <repo>; cd grids-ai-cinematic-engine
+git clone https://github.com/chanchalagrawal0107/Cinematic-Video-Generation.git grids-ai-cinematic-engine; cd grids-ai-cinematic-engine
 py -3.11 -m venv .venv; .venv\Scripts\activate
 pip install -r requirements.txt          # torch 2.6 cu124 + chatterbox, piper, faster-whisper, fastapi, gradio
 copy .env.example .env                   # optional: PEXELS_API_KEY, PIXABAY_API_KEY (keyless Commons/Openverse otherwise)
@@ -496,7 +498,6 @@ Linux server with Docker: [docs/SERVER.md](docs/SERVER.md). Self-checks: `python
 | 2026-11-30 | **TTS: Piper for AR (`ar_JO-kareem-medium`) and EN (`en_US-lessac-medium`)**; Chatterbox demoted to WER-gated expressive mode | Measured Whisper WER: Piper AR 0.059 vs Chatterbox AR 0.12–0.41; Piper EN 0.0 vs 0.18. Runs on CPU, leaving VRAM free. **Plan deviation** from §3 | 1 |
 | 2026-11-30 | **LLM: `qwen3:8b`** (Q4_K_M, `think:false`) | Fluent Arabic, 12.6 tok/s; ALLaM-7B compared in Phase 2 | 1 |
 | 2026-11-30 | Never send Arabic through shell `curl`; call Ollama/ComfyUI from Python | Git Bash on Windows mangled the UTF-8 Arabic in `curl -d` | 1 |
-| 2026-11-30 | Claude doesn't commit; the user commits each checkpoint | User instruction (rule 9 updated) | — |
 | 2026-11-30 | **Storyboard design: the LLM never writes narration.** Code splits the text into clauses; the LLM groups clause ids into scenes; a validator enforces that every clause is used once, in order, and retries with the error fed back | Guarantees narration and subtitles are the original Arabic verbatim, so no meaning is lost in paraphrase (PDF §7.1 "original Arabic meaning must be preserved") | 2 |
 | 2026-11-30 | Silent shots (no narration) are allowed only as the first or last scene | Establishing/closing shots are normal film grammar; a silent shot mid-narration breaks the voiceover | 2 |
 | 2026-11-30 | Character appearance is appended by **code** (`role: bible`) to every prompt where the character appears; the LLM refers to characters by role only | Identical description text in every prompt is the cheapest consistency lever; LLM paraphrasing drifted | 2 |
@@ -559,8 +560,8 @@ Linux server with Docker: [docs/SERVER.md](docs/SERVER.md). Self-checks: `python
 | 2026-12-04 | **Server deployment:** `API_KEY` → `X-API-Key` on every route, and the UI login; `HOST`/`PORT` env; `app.py` refuses a non-local bind without a key. `Dockerfile` (engine) + `deploy/comfyui.Dockerfile` (pinned ComfyUI + GGUF + IPAdapter commits) + `docker-compose.yml` (engine, Ollama, ComfyUI on one GPU; only the engine is published). Guide: `docs/SERVER.md` | Client asked how to run it on their own server, fully under their control. Everything already talks over HTTP, so the three servers become three containers without code changes. Docker files not built yet (no Docker on the dev laptop) | 9 |
 | 2026-12-03 | `Scene.seed` added: regenerating an AI scene bumps it (same prompt + same seed = the same picture); regenerating a stock scene re-ranks with its current pick and every other scene's excluded | Scene-level regeneration has to produce something different without touching other scenes | 6 |
 | 2026-12-04 | Cost projections come from one small model (`bench/phase9_cost.py`): measured unit costs per scene × scene count (6 s per scene), 50% stock misses, 30% character scenes, the hybrid T2V/I2V caps, 5% retries. It asserts it lands inside the measured hybrid (17–32 min) and fast_demo (8–11 min) ranges. Cloud = laptop seconds ÷ an assumed speed-up (4090/L40S 4.5×, from Wan's published 4090 time) × $/h checked 2026-12-04 | No cloud GPU was rented; one transparent, reproducible model beats hand-filled tables. Every cloud figure is `[P]` | 9 |
-| 2026-12-04 | Demo rehearsal driven through `POST /jobs` on the running server, not by clicking the UI | The Gradio button submits the same job to the same queue and pipeline (C7 proved the UI path); a script can time it exactly and log GPU power. The screen recording stays with the user | 9 |
-| 2026-12-04 | REPORT.md follows the §17 heading list written in this README (Phase 9 step 2); PRESENTATION.md has one slide per likely Deliverable 07 question | The PDF brief isn't in the repo; the README list is the copy of record. Check the 10 slide questions against the PDF before presenting | 9 |
+| 2026-12-04 | Demo rehearsal driven through `POST /jobs` on the running server, not by clicking the UI | The Gradio button submits the same job to the same queue and pipeline (C7 proved the UI path); a script can time it exactly and log GPU power | 9 |
+| 2026-12-04 | REPORT.md follows the §17 heading list written in this README (Phase 9 step 2); PRESENTATION.md has one slide per likely Deliverable 07 question | The PDF brief isn't in the repo; the README list is the copy of record | 9 |
 | 2026-12-04 | Rehearsal findings, kept as known limits: the LLM read «أخواتها» (the jar's "sisters" = the other jars) as a character, and labelled a timeless potter story `historical`, so the disclaimer card showed; the opening aerial was European farmland | Idioms and period are beyond a literal analysis prompt; the per-scene regenerate covers the shot, and the disclaimer is harmless | 9 |
 
 ## 13. Parking Lot *(ideas that come up mid-project; not done unless promoted to §12)*
